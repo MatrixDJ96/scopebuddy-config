@@ -2,6 +2,7 @@
 
 WINDOWS_USER="${WINDOWS_USER:-MatrixDJ96}"
 USER_DATA_PATH="${HOME}/.local/share"
+DOWNLOAD_CACHE_PATH="${XDG_CACHE_HOME:-${HOME}/.cache}/scopebuddy/downloads"
 WINDOWS_USER_PATH="/run/media/${USER}/Windows/Users/${WINDOWS_USER}"
 WINDOWS_ROAMING_PATH="${WINDOWS_USER_PATH}/AppData/Roaming"
 

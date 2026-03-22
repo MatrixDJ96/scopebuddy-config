@@ -50,6 +50,16 @@ STUB
   chmod +x "$1"
 }
 
+cache_file() {
+  printf '%s' "$DOWNLOAD_CACHE_PATH/${1//[^A-Za-z0-9._-]/_}"
+}
+
+# The cache is the download: a file seeded under each URL's name stands for the release.
+seed_download() {
+  mkdir -p "$DOWNLOAD_CACHE_PATH"
+  cp "$2" "$(cache_file "$1")"
+}
+
 fake_command() {
   printf '#!/bin/sh\nexit %s\n' "$2" >"$1"
   chmod +x "$1"

@@ -9,6 +9,11 @@ Editing a value in a `.conf` after the first launch does not update the prefix:
 value exists, and `set_prefix_registry_values` inherits this per entry. Delete the registry
 value or recreate the prefix.
 
+## A symlinked directory loses its contents
+
+`symlink_directory` runs `rm -rf` on the target every call when the source exists. Do not point
+it at a directory with unrelated contents.
+
 ## MangoHud temporary files pile up
 
 Each launch with a `mangohud/MangoHud.local.conf` or `presets.local.conf` creates a `mktemp`
@@ -39,3 +44,10 @@ running with `SCB_NOSCOPE=1`, the state the `scb` and `noscope` defaults apply (
 Game Mode), never sees it. A command that must run before the game starts belongs in the game
 config body, which both paths source. `SCB_POST_COMMAND` sits on an `EXIT` trap the launcher
 sets after the configs ran: it runs on both paths, but not when a config aborts the launch.
+
+## A save folder is not linked
+
+`WINDOWS_USER_PATH` / `WINDOWS_ROAMING_PATH` resolve only when the dual-boot Windows partition
+is mounted at `/run/media/$USER/Windows`. `symlink_directory` no-ops with a warning when the
+source is missing, and warns when the link cannot be made, so the game still launches; mount
+the partition and launch again.

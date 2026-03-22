@@ -41,6 +41,7 @@ compatibility and the overlay.
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `WINDOWS_USER`                                                          | `${WINDOWS_USER:-MatrixDJ96}`                                                                    |
 | `USER_DATA_PATH`                                                        | `${HOME}/.local/share`                                                                           |
+| `DOWNLOAD_CACHE_PATH`                                                   | `${XDG_CACHE_HOME:-${HOME}/.cache}/scopebuddy/downloads`                                         |
 | `WINDOWS_USER_PATH`                                                     | `/run/media/${USER}/Windows/Users/${WINDOWS_USER}`                                               |
 | `WINDOWS_ROAMING_PATH`                                                  | `${WINDOWS_USER_PATH}/AppData/Roaming`                                                           |
 | `COMPAT_TOOL_PATH`                                                      | first `STEAM_COMPAT_TOOL_PATHS` entry, else `PROTONPATH`                                         |
@@ -53,6 +54,9 @@ compatibility and the overlay.
 `WINEPREFIX` is the `WINEPREFIX` from the launch environment, else
 `${STEAM_COMPAT_DATA_PATH}/pfx`, else empty. Built from `STEAM_COMPAT_DATA_PATH` it is not
 exported: only the `helpers/wine.sh` helpers pass it to a command.
+
+Before using the Windows-partition paths:
+[a save folder is not linked](../pitfalls.md#a-save-folder-is-not-linked).
 
 ### Logging and sourcing (`helpers/log.sh`)
 

@@ -57,4 +57,134 @@ test_executable_swap_and_restore() {
     check_equals "swapped in $dir" "\"$dir/rungame.bat\" -windowed" "$command"
   done
 }
+
+test_symlink_directory() {
+  mkdir -p "$SANDBOX/target/old" "$SANDBOX/saves"
+  echo save >"$SANDBOX/saves/a.sav"
+
+  symlink_directory "$SANDBOX/missing" "$SANDBOX/target" >/dev/null
+  check_status "a missing source leaves the target" 0 test -d "$SANDBOX/target/old"
+
+  symlink_directory "$SANDBOX/saves" "$SANDBOX/target"
+  symlink_directory "$SANDBOX/saves" "$SANDBOX/target"
+  check_equals "target linked twice" "$SANDBOX/saves save" \
+    "$(readlink "$SANDBOX/target") $(cat "$SANDBOX/saves/a.sav")"
+
+  symlink_directory "$SANDBOX/saves" "$SANDBOX/new/parent/target"
+  check_equals "target under missing parents" "$SANDBOX/saves" \
+    "$(readlink "$SANDBOX/new/parent/target")"
+
+  echo blocker >"$SANDBOX/file"
+  check_status "an unlinkable target" 0 symlink_directory "$SANDBOX/saves" "$SANDBOX/file/target"
+}
+
+# A path under a regular file stands for a folder the launch cannot write.
+test_game_file_edits() {
+  echo old >"$SANDBOX/a.txt"
+  echo blocker >"$SANDBOX/file"
+
+  write_game_file "$SANDBOX/a.txt" '[Settings]' 'Key = 1'
+  check_equals "written" "[Settings]|Key = 1" "$(paste -sd '|' "$SANDBOX/a.txt")"
+  check_status "an unwritable file" 0 write_game_file "$SANDBOX/file/a.txt" line
+
+  echo old >"$SANDBOX/b.txt"
+  remove_game_files "$SANDBOX/a.txt" "$SANDBOX/missing.txt" "$SANDBOX/b.txt"
+  check_equals "removed" "" "$(find "$SANDBOX" -name '[ab].txt')"
+  mkdir -p "$SANDBOX/dir/sub"
+  check_status "an unremovable file" 0 remove_game_files "$SANDBOX/dir"
+  check_status "a folder kept" 0 test -d "$SANDBOX/dir/sub"
+}
+
+# A launch's LD_LIBRARY_PATH must not reach curl: a broken libcurl there would stop it.
+test_download_game_file() {
+  local file="$SANDBOX/new dir/file.dll"
+
+  mkdir -p "$SANDBOX/broken-lib"
+  : >"$SANDBOX/broken-lib/libcurl.so.4"
+  echo first >"$SANDBOX/source.dll"
+  LD_LIBRARY_PATH=$SANDBOX/broken-lib download_game_file "$file" "file://$SANDBOX/source.dll" \
+    >/dev/null 2>&1
+  check_equals "downloaded" first "$(cat "$file")"
+
+  echo second >"$SANDBOX/source.dll"
+  echo edited >"$file"
+  download_game_file "$file" "file://$SANDBOX/source.dll" >/dev/null 2>&1
+  check_equals "a present file kept" edited "$(cat "$file")"
+
+  check_status "a failing URL" 0 download_game_file "$SANDBOX/other.dll" "file://$SANDBOX/missing"
+  check_status "no file from it" 1 test -e "$SANDBOX/other.dll"
+
+  echo blocker >"$SANDBOX/file"
+  check_status "an unwritable folder" 0 download_game_file "$SANDBOX/file/a.dll" \
+    "file://$SANDBOX/source.dll"
+}
+
+test_download_cache() {
+  echo cached >"$SANDBOX/source.dll"
+  download_game_file "$SANDBOX/a.dll" "file://$SANDBOX/source.dll" >/dev/null 2>&1
+  check_equals "the download kept in the cache" cached \
+    "$(cat "$(cache_file "file://$SANDBOX/source.dll")")"
+  check_status "copied, not linked to the cache" 1 test -L "$SANDBOX/a.dll"
+
+  rm "$SANDBOX/source.dll"
+  download_game_file "$SANDBOX/b.dll" "file://$SANDBOX/source.dll" >/dev/null 2>&1
+  check_equals "an unreachable URL served from the cache" cached "$(cat "$SANDBOX/b.dll")"
+
+  download_game_file "$SANDBOX/d.dll" "file://$SANDBOX/missing" "file://$SANDBOX/source.dll" \
+    >/dev/null 2>&1
+  check_equals "a failing URL falls back to the next" cached "$(cat "$SANDBOX/d.dll")"
+
+  echo other >"$SANDBOX/other.dll"
+  download_game_file "$SANDBOX/e.dll" "file://$SANDBOX/source.dll" "file://$SANDBOX/other.dll" \
+    >/dev/null 2>&1
+  check_equals "the first working URL wins" cached "$(cat "$SANDBOX/e.dll")"
+
+  echo whole >"$SANDBOX/new.dll"
+  echo partial >"$(cache_file "file://$SANDBOX/new.dll").part"
+  download_game_file "$SANDBOX/c.dll" "file://$SANDBOX/new.dll" >/dev/null 2>&1
+  check_equals "a leftover .part ignored" whole "$(cat "$SANDBOX/c.dll")"
+  check_equals "no partial file left" "" "$(find "$DOWNLOAD_CACHE_PATH" "$SANDBOX" -name '*.part')"
+}
+
+# An archive already in place is the download: the test needs no network.
+test_download_game_archive_file() {
+  mkdir -p "$SANDBOX/release" "$SANDBOX/game"
+  echo mod >"$SANDBOX/release/mod.asi"
+  7z a "$SANDBOX/game/mod.dll.download" "$SANDBOX/release/mod.asi" >/dev/null
+
+  download_game_archive_file "$SANDBOX/game/mod.dll" mod.asi "file://$SANDBOX/missing" \
+    >/dev/null 2>&1
+  check_equals "member extracted as the file" mod "$(cat "$SANDBOX/game/mod.dll")"
+  check_status "archive removed" 1 test -e "$SANDBOX/game/mod.dll.download"
+
+  7z a "$SANDBOX/game/other.dll.download" "$SANDBOX/release/mod.asi" >/dev/null
+  download_game_archive_file "$SANDBOX/game/other.dll" missing.asi "file://$SANDBOX/missing" \
+    >/dev/null 2>&1
+  check_status "a missing member leaves no file" 1 test -e "$SANDBOX/game/other.dll"
+  check_status "nor a partial one" 1 test -e "$SANDBOX/game/other.dll.part"
+
+  echo kept >"$SANDBOX/game/kept.dll"
+  7z a "$SANDBOX/game/kept.dll.download" "$SANDBOX/release/mod.asi" >/dev/null
+  download_game_archive_file "$SANDBOX/game/kept.dll" mod.asi "file://$SANDBOX/missing" \
+    >/dev/null 2>&1
+  check_equals "a present file kept" kept "$(cat "$SANDBOX/game/kept.dll")"
+}
+
+test_rungame_bat() {
+  GAME_DIRECTORY=$SANDBOX/game
+  GAME_EXECUTABLE=$GAME_DIRECTORY/Game.exe
+  __game_appid=4321
+  command="\"$GAME_EXECUTABLE\""
+  mkdir -p "$GAME_DIRECTORY"
+
+  launch_via_rungame_bat >/dev/null
+  check_equals "rungame.bat" 'set SteamAppId=4321|set SteamGameId=4321|"Game.exe"' \
+    "$(paste -sd '|' "$GAME_DIRECTORY/rungame.bat")"
+  check_equals "command" "\"$GAME_DIRECTORY/rungame.bat\"" "$command"
+
+  echo edited >"$GAME_DIRECTORY/rungame.bat"
+  launch_via_rungame_bat >/dev/null
+  check_equals "an existing rungame.bat kept" edited "$(cat "$GAME_DIRECTORY/rungame.bat")"
+}
+
 run_tests

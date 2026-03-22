@@ -11,4 +11,9 @@ Index of the docs: each line says when to read its file.
 
 ## Helpers
 
+- [Wine](helpers/wine.md): read before running a command in the prefix or writing the registry.
 - [Game](helpers/game.md): read before reading or swapping the game executable.
+
+## Pitfalls
+
+- [Pitfalls](pitfalls.md): read when a config does not do what it says.

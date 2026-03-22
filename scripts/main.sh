@@ -4,6 +4,8 @@ source "${SCB_CONFIGDIR}/scripts/constants.sh"
 source "${SCB_CONFIGDIR}/scripts/globals.sh"
 source "${SCB_CONFIGDIR}/scripts/helpers/log.sh"
 
+source "${SCB_CONFIGDIR}/scripts/helpers/wine.sh"
+
 source "${SCB_CONFIGDIR}/scripts/helpers/game.sh"
 
 apply_profile_defaults() {

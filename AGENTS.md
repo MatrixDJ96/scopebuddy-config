@@ -15,8 +15,10 @@ tests/run.sh             # every test; no real prefix, no network where `unshare
 - A public function or exported variable name (`PROTON_*`, `DXVK_*`, `SCB_*`, `MANGOHUD_*`) is
   read by a game config, the launcher, Proton or a Vulkan layer (MangoHud): add a helper, never
   rename one.
-- A toggle pair is named after its module: `enable_auto_<feature>` / `disable_auto_<feature>`
-  in `launcher.sh`.
+- A toggle pair is named after its module: `enable_proton_<feature>` /
+  `disable_proton_<feature>` in `proton.sh`, `enable_auto_<feature>` / `disable_auto_<feature>`
+  in `launcher.sh`. A pair that sets a `PROTON_<X>_UPGRADE` variable ends in `_upgrade`:
+  `enable_proton_<x>_upgrade`.
 - A machine-specific value goes in a gitignored `*.local.env` or `*.local.conf`, never in a
   tracked file; a value a game `.conf` acts on goes in the `.env` pair
   (`docs/architecture/loading-order.md` § Override order).
@@ -26,7 +28,8 @@ tests/run.sh             # every test; no real prefix, no network where `unshare
   read in a condition may return 1).
 - `scripts/` follows the launcher's sections: `docs/architecture/framework.md` § Scripts.
 - A module opens with one sentence saying what it provides; a helper or state variable no game
-  config, `.local` layer or entry point is meant to call or touch starts with `__`.
+  config, `.local` layer or entry point is meant to call or touch starts with `__` (`_` is kept
+  by three `proton.sh` helpers; do not add more).
 - Every step of a game config or a `.local` layer opens with a one-line label saying what it
   does for that game, a helper call included; a commented-out code line under its label is a
   switch kept off, not dead code.

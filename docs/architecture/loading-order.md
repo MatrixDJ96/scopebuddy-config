@@ -53,7 +53,7 @@ file (the shell layers sourced). They hold machine-specific or experimental sett
 
 ### Game Mode and `SCB_NOSCOPE`
 
-- Without the gamescope binary (`GAMESCOPE_BIN`, default `gamescope`) the launcher forces
+- Without the gamescope binary (`GAMESCOPE_BIN`, default `gamescope`) the launcher also forces
   `SCB_NOSCOPE=1`.
 
 ## Reference
@@ -63,9 +63,12 @@ file (the shell layers sourced). They hold machine-specific or experimental sett
 | Function                 | Purpose                                                              |
 | ------------------------ | -------------------------------------------------------------------- |
 | `apply_profile_defaults` | Apply a profile's defaults; log and return 1 on an unknown profile   |
-| `load_game_configs`      | Source the game's files, then drop unused display settings           |
+| `load_game_configs`      | Source the game's files, then drop unused pad and display settings   |
 
 `load_game_configs` sources the game `.env` and `.local.env`, then the game config and its
-`.local.conf`. Then, with gamescope off, `load_game_configs` sets the gamescope-only
-`SCB_AUTO_*` toggles to `0`
+`.local.conf`. Then, with `PROTON_NO_STEAMINPUT` non-zero, it unsets
+`SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD`, `SDL_GAMECONTROLLER_IGNORE_DEVICES` and
+`SteamVirtualGamepadInfo`: both builds unset them on their Wayland path; on X11, by default,
+Steam's ignore list keeps hiding the physical pad. Last, with gamescope off,
+`load_game_configs` sets the gamescope-only `SCB_AUTO_*` toggles to `0`
 ([launcher helpers](../helpers/launcher.md#how-it-works)).

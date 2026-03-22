@@ -267,4 +267,14 @@ $(registry_value resheight) $(registry_value refreshrate) $(registry_value maxfp
   check_equals "install path" "Z:${GAME_DIR//\//\\}" "$(registry_value InstallPath)"
 }
 
+test_disable_eos_extracted() {
+  game_install
+  : >"$SANDBOX/7z"
+  seed_download https://gamebanana.com/dl/1172382 "$SANDBOX/7z"
+
+  launch scb 1599660 >/dev/null
+  check_equals "DisableEOS.pak" DisableEOS.pak "$(cat "$MODS_DIR/DisableEOS.pak")"
+  check_status "its archive removed" 1 test -e "$MODS_DIR/DisableEOS.pak.download"
+}
+
 run_tests

@@ -11,6 +11,8 @@ Index of the docs: each line says when to read its file.
 
 ## Helpers
 
+- [Launcher](helpers/launcher.md): read before setting an `SCB_AUTO_*` toggle, or when a launch
+  exits 1 on a display backend.
 - [Wine](helpers/wine.md): read before running a command in the prefix or writing the registry.
 - [Game](helpers/game.md): read before reading or swapping the game executable.
 

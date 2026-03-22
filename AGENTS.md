@@ -15,6 +15,8 @@ tests/run.sh             # every test; no real prefix, no network where `unshare
 - A public function or exported variable name (`PROTON_*`, `DXVK_*`, `SCB_*`, `MANGOHUD_*`) is
   read by a game config, the launcher, Proton or a Vulkan layer (MangoHud): add a helper, never
   rename one.
+- A toggle pair is named after its module: `enable_auto_<feature>` / `disable_auto_<feature>`
+  in `launcher.sh`.
 - A machine-specific value goes in a gitignored `*.local.env` or `*.local.conf`, never in a
   tracked file; a value a game `.conf` acts on goes in the `.env` pair
   (`docs/architecture/loading-order.md` § Override order).

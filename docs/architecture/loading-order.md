@@ -63,7 +63,8 @@ file (the shell layers sourced). They hold machine-specific or experimental sett
 | Function                 | Purpose                                                              |
 | ------------------------ | -------------------------------------------------------------------- |
 | `apply_profile_defaults` | Apply a profile's defaults; log and return 1 on an unknown profile   |
-| `load_game_configs`      | Source the game's files                                              |
+| `load_game_configs`      | Source the game's files, then drop unused display settings           |
 
 `load_game_configs` sources the game `.env` and `.local.env`, then the game config and its
-`.local.conf`.
+`.local.conf`. Then, with gamescope off, it sets the gamescope-only `SCB_AUTO_*` toggles to `0`
+([launcher helpers](../helpers/launcher.md#how-it-works)).

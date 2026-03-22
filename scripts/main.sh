@@ -4,12 +4,18 @@ source "${SCB_CONFIGDIR}/scripts/constants.sh"
 source "${SCB_CONFIGDIR}/scripts/globals.sh"
 source "${SCB_CONFIGDIR}/scripts/helpers/log.sh"
 
+source "${SCB_CONFIGDIR}/scripts/helpers/launcher.sh"
+
 source "${SCB_CONFIGDIR}/scripts/helpers/wine.sh"
 
 source "${SCB_CONFIGDIR}/scripts/helpers/game.sh"
 
 apply_profile_defaults() {
   local profile_name="$1"
+
+  enable_auto_res
+  enable_auto_vrr
+  disable_auto_hdr
 
   case "${profile_name}" in
     scb | noscope | gamemode) ;;
@@ -27,4 +33,6 @@ load_game_configs() {
   source_if_exists "${__game_local_env}"
   source_if_exists "${__game_config}"
   source_if_exists "${__game_local_config}"
+
+  __drop_unused_auto_display
 }

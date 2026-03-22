@@ -18,8 +18,8 @@ Index of the docs: each line says when to read its file.
 - [Proton](helpers/proton.md): read before calling a Proton, DXVK, vkd3d, upscaler or GPU
   helper.
 - [Wine](helpers/wine.md): read before running a command in the prefix or writing the registry.
-- [Game](helpers/game.md): read before swapping the executable, or copying or downloading game
-  files.
+- [Game](helpers/game.md): read before swapping the executable, copying or downloading game
+  files, or installing a downloaded component.
 
 ## Proton
 

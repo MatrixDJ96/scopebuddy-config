@@ -1,6 +1,7 @@
 # Game helpers
 
-The `helpers/game.sh` helpers: the game executable and game files.
+The `helpers/game.sh` helpers: the game executable, game files and the components they
+download.
 
 ## How it works
 
@@ -49,6 +50,29 @@ file when complete, and deletes the archive, which sits as `<file>.download` unt
 archive in the cache fails every launch until its cache file is deleted; a failed download or a
 missing member logs an error, leaves no file and returns 0.
 
+### Installers
+
+`install_d3d8to9` returns 0 when the download fails, as `download_game_file`, and keeps an
+existing `d3d8.dll`; the game also needs `WINEDLLOVERRIDES="d3d8.dll=n,b"`.
+
+`install_ultimate_asi_loader` downloads the 64-bit Ultimate ASI Loader release
+`ULTIMATE_ASI_LOADER_VERSION` (MIT, <https://github.com/ThirteenAG/Ultimate-ASI-Loader>)
+through `download_game_archive_file`, its `dinput8.dll` under the name given (`winmm.dll`,
+`version.dll`, …), and keeps an existing one; the game also needs
+`WINEDLLOVERRIDES="<name>=n,b"`. A new `D3D8TO9_VERSION` or `ULTIMATE_ASI_LOADER_VERSION`
+reaches a game dir only once its DLL is deleted.
+
+`install_physx_legacy` installs once (flag files `.physx` and `.physx_legacy`) the runtime that
+`download_game_file` keeps in the prefix as `PhysX-9.13.0604-SystemSoftware-Legacy.msi`, from
+NVIDIA's download server, fetched again whenever it is missing from the prefix, flag files or
+not; a failed download skips the install until a later launch, and a failed install aborts the
+launch.
+
+`install_pspcsdk_emulator_v11` downloads the PsPcSdkEmulator `v1.1` `version.dll` (PSN login
+emulator for Sony PC ports, MPL-2.0, <https://github.com/LNDF/PsPcSdkEmulator>) into the game
+dir through `download_game_file`, so a `version.dll` already there stays; the game also needs
+`WINEDLLOVERRIDES="version.dll=n,b"`.
+
 ## Reference
 
 ### Executable helpers
@@ -69,3 +93,12 @@ missing member logs an error, leaves no file and returns 0.
 | `write_game_file`            | `<file> <line>...`: write the lines as the file, replacing it, a failure only a warning                                                                                          |
 | `download_game_file`         | `<file> <url>...`: download unless the file exists                                                                                                                               |
 | `download_game_archive_file` | `<file> <member> <url>...`: download an archive and extract one member as the file, unless the file exists                                                                       |
+
+### Installer helpers
+
+| Function                       | Purpose                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `install_d3d8to9`              | `<directory>`: download the d3d8to9 release `d3d8.dll` (`D3D8TO9_VERSION`) into a target dir            |
+| `install_physx_legacy`         | Install the NVIDIA PhysX legacy runtime into the prefix, once                                           |
+| `install_pspcsdk_emulator_v11` | Download the PsPcSdkEmulator `version.dll` into the game dir                                            |
+| `install_ultimate_asi_loader`  | `<directory> <dll name>`: download Ultimate ASI Loader (`ULTIMATE_ASI_LOADER_VERSION`) under a DLL name |

@@ -44,7 +44,7 @@ Without gamescope, Proton turns `PROTON_FRAME_RATE` into DXVK's `dxgi.maxFrameRa
 `d3d9.maxFrameRate`, so the cap reaches the D3D9–D3D12 games DXVK and vkd3d-proton render, not
 OpenGL, native Vulkan or wined3d ones, and a set `DXVK_FRAME_RATE` or `VKD3D_FRAME_RATE` wins
 over it. D3D8 games get the cap through d8vk (GE's default, `enable_proton_dxvk_d3d8` on
-CachyOS).
+CachyOS) or `install_d3d8to9`.
 
 ### MangoHud files
 

@@ -187,4 +187,39 @@ test_rungame_bat() {
   check_equals "an existing rungame.bat kept" edited "$(cat "$GAME_DIRECTORY/rungame.bat")"
 }
 
+test_d3d8to9_from_cache() {
+  echo d3d8 >"$SANDBOX/dll"
+  seed_download \
+    "https://github.com/crosire/d3d8to9/releases/download/v${D3D8TO9_VERSION}/d3d8.dll" \
+    "$SANDBOX/dll"
+
+  install_d3d8to9 "$SANDBOX/game" >/dev/null
+  check_equals "d3d8.dll" d3d8 "$(cat "$SANDBOX/game/d3d8.dll")"
+}
+
+# An installer in the cache is the download: the test needs no network.
+test_physx_order() {
+  local installer="$WINEPREFIX/PhysX-9.13.0604-SystemSoftware-Legacy.msi"
+  local url=https://us.download.nvidia.com/Windows/9.13.0604/${installer##*/}
+
+  : >"$SANDBOX/msi"
+  seed_download "$url" "$SANDBOX/msi"
+  install_physx_legacy >/dev/null
+  check_equals "winetricks, then msiexec" "winetricks [-q] [--force] [physx]|wine [msiexec] [/i] \
+[$installer] [/qn]" "$(paste -sd '|' "$STUB_LOG")"
+
+  rm -f "$WINEPREFIX"/.physx* "$installer"
+  : >"$STUB_LOG"
+  rm "$(cache_file "$url")"
+  mkdir "$(cache_file "$url")"
+  install_physx_legacy >/dev/null 2>&1
+  check_equals "no installer, no msiexec" "winetricks [-q] [--force] [physx]" \
+    "$(paste -sd '|' "$STUB_LOG")"
+
+  rm -f "$WINEPREFIX"/.physx*
+  fake_command "$SANDBOX/failing" 1
+  COMPAT_WINETRICKS_BINARY=$SANDBOX/failing check_status "a failing winetricks" 1 \
+    install_physx_legacy
+}
+
 run_tests

@@ -1,9 +1,12 @@
-# Fixed values: the repository's paths and the log colors.
+# Fixed values: the repository's paths, the d3d8to9 and Ultimate ASI Loader releases, log colors.
 
 SCOPEBUDDY_PATH="${SCB_CONFIGDIR}"
 MANGOHUD_PATH="${SCOPEBUDDY_PATH}/mangohud"
 VKBASALT_PATH="${SCOPEBUDDY_PATH}/vkbasalt"
 GAMES_PATH="${SCOPEBUDDY_PATH}/games"
+
+D3D8TO9_VERSION="1.15.1"
+ULTIMATE_ASI_LOADER_VERSION="10.0.2"
 
 SCB_PREFIX_COLOR="\033[35m"
 SCB_SUCCESS_COLOR="\033[32m"

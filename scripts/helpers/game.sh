@@ -1,4 +1,4 @@
-# The game: its executable, its config paths and its directory's files.
+# The game: its executable, its config paths, its directory's files and the components it downloads.
 
 resolve_game_executable() {
   local arg
@@ -188,6 +188,44 @@ download_game_archive_file() {
   fi
 
   rm -f "${target_file}.part" "${archive}"
+}
+
+# install_d3d8to9 <directory>
+install_d3d8to9() {
+  download_game_file \
+    "$1/d3d8.dll" \
+    "https://github.com/crosire/d3d8to9/releases/download/v${D3D8TO9_VERSION}/d3d8.dll"
+}
+
+# install_ultimate_asi_loader <directory> <dll name>
+install_ultimate_asi_loader() {
+  local release="https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download"
+
+  download_game_archive_file \
+    "$1/$2" \
+    dinput8.dll \
+    "${release}/v${ULTIMATE_ASI_LOADER_VERSION}/Ultimate-ASI-Loader-NoPDB_x64.zip"
+}
+
+# winetricks first: msiexec installs the legacy runtime on top.
+install_physx_legacy() {
+  local installer="${WINEPREFIX}/PhysX-9.13.0604-SystemSoftware-Legacy.msi"
+
+  execute_prefix_winetricks physx physx
+  download_game_file \
+    "${installer}" \
+    "https://us.download.nvidia.com/Windows/9.13.0604/PhysX-9.13.0604-SystemSoftware-Legacy.msi"
+
+  if [[ -f ${installer} ]]; then
+    execute_prefix_wine physx_legacy \
+      msiexec /i "${installer}" /qn
+  fi
+}
+
+install_pspcsdk_emulator_v11() {
+  download_game_file \
+    "${GAME_DIRECTORY}/version.dll" \
+    "https://github.com/LNDF/PsPcSdkEmulator/releases/download/v1.1/version.dll"
 }
 
 __rungame_bat_dir() {

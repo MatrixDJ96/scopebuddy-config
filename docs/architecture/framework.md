@@ -33,6 +33,8 @@ compatibility and the overlay.
 | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | `SCOPEBUDDY_PATH`                                                                                                    | `${SCB_CONFIGDIR}`                                  |
 | `MANGOHUD_PATH`, `VKBASALT_PATH`, `GAMES_PATH`                                                                       | subdirs of `SCOPEBUDDY_PATH`                        |
+| `D3D8TO9_VERSION`                                                                                                    | the d3d8to9 release `install_d3d8to9` downloads     |
+| `ULTIMATE_ASI_LOADER_VERSION`                                                                                        | the release `install_ultimate_asi_loader` downloads |
 | `SCB_PREFIX_COLOR`, `SCB_SUCCESS_COLOR`, `SCB_WARNING_COLOR`, `SCB_ERROR_COLOR`, `SCB_INFO_COLOR`, `SCB_RESET_COLOR` | ANSI codes of the `[SCB]` log lines                 |
 
 ### Globals (`globals.sh`)

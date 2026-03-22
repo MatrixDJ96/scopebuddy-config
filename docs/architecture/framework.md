@@ -12,6 +12,8 @@ scopebuddy/
 ├── scb.conf / noscope.conf / gamemode.conf   # entry points (one per profile)
 ├── scripts/        # Bash framework: main, constants, globals, helpers/
 ├── games/
+│   ├── steam/      # per-AppID configs (numeric filename)
+│   ├── lutris/     # per-game configs (slug filename)
 │   └── rpcs3/      # per-title configs (disc serial filename)
 ├── mangohud/       # MangoHud config and presets
 ├── vkbasalt/       # vkBasalt effect presets

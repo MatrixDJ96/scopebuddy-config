@@ -1,4 +1,5 @@
-# Variables for Proton, DXVK and vkd3d-proton, VKD3D_CONFIG included.
+# Variables for Proton, DXVK, vkd3d-proton and the upscalers, VKD3D_CONFIG included, and the
+# DLSS DLLs GE's Streamline upgrade needs in the prefix.
 
 # __proton_cachyos <variable>: 1, with a warning naming <variable>, off Proton-CachyOS.
 __proton_cachyos() {
@@ -15,6 +16,18 @@ _require_proton_cachyos() {
   if __proton_cachyos "${1}"; then
     export "${1}=${2}"
   fi
+}
+
+# __export_upgrade <variable> [<version>|latest]: none or latest is 1, the build's default.
+__export_upgrade() {
+  local version="${2}"
+
+  if [[ -z ${version} || ${version,,} == "latest" ]]; then
+    version=1
+  fi
+
+  export "${1}=${version}"
+  scb_log "${1}: '${version}'"
 }
 
 _vkd3d_config_add() {
@@ -117,4 +130,122 @@ enable_proton_d7vk() {
 disable_proton_d7vk() {
   export PROTON_D7VK_DDRAW=0
   export PROTON_NO_D7VK=1
+}
+
+# enable_proton_dlss_upgrade [<version>|latest|<sr>] [<sr>|<rr>] [<rr>]
+# A lone letter is the SR preset.
+enable_proton_dlss_upgrade() {
+  local sr_preset=""
+  local rr_preset=""
+
+  if [[ ${1} =~ ^[A-Za-z]$ ]]; then
+    set -- 0 "$@"
+  fi
+
+  if [[ ${2} =~ ^[A-Za-z]$ ]]; then
+    sr_preset="render_preset_${2,,}"
+    rr_preset="render_preset_latest"
+
+    if [[ ${3} =~ ^[A-Za-z]$ ]]; then
+      rr_preset="render_preset_${3,,}"
+    fi
+  fi
+
+  __export_upgrade PROTON_DLSS_UPGRADE "${1}"
+
+  if [[ -n ${sr_preset} ]]; then
+    export DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION="${sr_preset}"
+    export DXVK_NVAPI_DRS_NGX_DLSS_RR_OVERRIDE_RENDER_PRESET_SELECTION="${rr_preset}"
+    scb_log "DLSS presets: SR '${sr_preset}', RR '${rr_preset}'"
+  fi
+}
+
+disable_proton_dlss_upgrade() {
+  export PROTON_DLSS_UPGRADE=0
+  unset DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION
+  unset DXVK_NVAPI_DRS_NGX_DLSS_RR_OVERRIDE_RENDER_PRESET_SELECTION
+}
+
+# enable_proton_streamline_upgrade [<version>|latest]
+enable_proton_streamline_upgrade() {
+  __export_upgrade PROTON_STREAMLINE_UPGRADE "${1}"
+  __copy_prefix_dlss_into_streamline
+}
+
+__copy_prefix_dlss_into_streamline() {
+  local umu_dir="${WINEPREFIX}/drive_c/windows/system32/umu"
+  local dll
+  local source
+  local target
+
+  if [[ ! -d ${umu_dir}/streamline ]]; then
+    return 0
+  fi
+
+  for dll in nvngx_dlss.dll nvngx_dlssd.dll; do
+    source="${umu_dir}/${dll}"
+    target="${umu_dir}/streamline/${dll}"
+
+    if [[ ! -f ${source} ]] || cmp -s "${source}" "${target}"; then
+      continue
+    fi
+
+    if ! cp -f "${source}" "${target}"; then
+      scb_log_warning "Failed to copy ${dll} next to Streamline"
+    fi
+  done
+}
+
+disable_proton_streamline_upgrade() {
+  export PROTON_STREAMLINE_UPGRADE=0
+}
+
+enable_proton_dlss_indicator() {
+  export PROTON_DLSS_INDICATOR=1
+  export DXVK_NVAPI_SET_NGX_DEBUG_OPTIONS="DLSSIndicator=1024,DLSSGIndicator=2,"
+}
+
+disable_proton_dlss_indicator() {
+  export PROTON_DLSS_INDICATOR=0
+  unset DXVK_NVAPI_SET_NGX_DEBUG_OPTIONS
+}
+
+# enable_proton_xess_upgrade [<version>|latest]
+enable_proton_xess_upgrade() {
+  __export_upgrade PROTON_XESS_UPGRADE "${1}"
+}
+
+disable_proton_xess_upgrade() {
+  export PROTON_XESS_UPGRADE=0
+}
+
+# enable_proton_fsr4_upgrade [<version>|latest]
+enable_proton_fsr4_upgrade() {
+  __export_upgrade PROTON_FSR4_UPGRADE "${1}"
+}
+
+disable_proton_fsr4_upgrade() {
+  export PROTON_FSR4_UPGRADE=0
+}
+
+# enable_proton_ffx3_upgrade [<version>|latest]
+enable_proton_ffx3_upgrade() {
+  if __proton_cachyos PROTON_FFX3_UPGRADE; then
+    __export_upgrade PROTON_FFX3_UPGRADE "${1}"
+  fi
+}
+
+disable_proton_ffx3_upgrade() {
+  _require_proton_cachyos "PROTON_FFX3_UPGRADE" 0
+}
+
+# enable_proton_ffx4_upgrade [<version>|latest]
+enable_proton_ffx4_upgrade() {
+  if __proton_cachyos PROTON_FFX4_UPGRADE; then
+    __export_upgrade PROTON_FFX4_UPGRADE "${1}"
+  fi
+}
+
+disable_proton_ffx4_upgrade() {
+  _require_proton_cachyos "PROTON_FFX4_UPGRADE" 0
 }

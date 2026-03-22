@@ -17,7 +17,8 @@ tests/run.sh             # every test; no real prefix, no network where `unshare
   rename one.
 - A toggle pair is named after its module: `enable_proton_<feature>` /
   `disable_proton_<feature>` in `proton.sh`, `enable_auto_<feature>` / `disable_auto_<feature>`
-  in `launcher.sh`.
+  in `launcher.sh`. A pair that sets a `PROTON_<X>_UPGRADE` variable ends in `_upgrade`:
+  `enable_proton_<x>_upgrade`.
 - A machine-specific value goes in a gitignored `*.local.env` or `*.local.conf`, never in a
   tracked file; a value a game `.conf` acts on goes in the `.env` pair
   (`docs/architecture/loading-order.md` § Override order).

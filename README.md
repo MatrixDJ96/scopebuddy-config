@@ -19,5 +19,7 @@ ScopeBuddy sources at launch.
 
 1. Clone this repository to `$XDG_CONFIG_HOME/scopebuddy` (`~/.config/scopebuddy` when
    `XDG_CONFIG_HOME` is unset): the launcher reads it from there.
+2. Route a game through ScopeBuddy and give it a config:
+   [add a game](docs/how-to/add-a-game.md).
 
 The rest of the docs: [`docs/README.md`](docs/README.md).

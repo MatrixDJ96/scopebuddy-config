@@ -28,6 +28,10 @@ Index of the docs: each line says when to read its file.
 - [HDR](proton/hdr.md): read before turning HDR on for a game.
 - [Variables](proton/variables.md): read before exporting a variable no helper sets.
 
+## How-to
+
+- [Add a game](how-to/add-a-game.md): read before writing a game config.
+
 ## Pitfalls
 
 - [Pitfalls](pitfalls.md): read when a config does not do what it says.

@@ -5,6 +5,80 @@
 # shellcheck source=lib.sh
 source "$(dirname "$(realpath "$0")")/lib.sh"
 
+# game_install: a repository copy without host .local layers, a game install, a Windows drive.
+game_install() {
+  CONFIG_DIR=$SANDBOX/config
+  GAME_DIR="$SANDBOX/library/common/game dir"
+  MODS_DIR="$SANDBOX/library/Content/Paks/~mods"
+  WINDOWS=$SANDBOX/windows
+
+  mkdir -p "$CONFIG_DIR" "$GAME_DIR" "$MODS_DIR" "$SANDBOX/bin"
+  cp -r "$REPO_ROOT/scripts" "$REPO_ROOT/games" \
+    "$REPO_ROOT/scb.conf" "$REPO_ROOT/noscope.conf" "$REPO_ROOT/gamemode.conf" "$CONFIG_DIR/"
+  find "$CONFIG_DIR/games" -name '*.local.*' -delete
+  touch "$GAME_DIR/Game.exe" "$GAME_DIR/d3d8.dll" "$GAME_DIR/RenderEdge_Widescreen.mix"
+
+  for save in Zomboid "Games/Age of Mythology Retold" AppData/Roaming/Factorio; do
+    mkdir -p "$WINDOWS/$save"
+    echo save >"$WINDOWS/$save/save.dat"
+  done
+
+  # Linux-side folders as a first launch finds them: a swapped link would delete the Windows one.
+  mkdir -p "$HOME/.local/share/Zomboid" "$HOME/.factorio" \
+    "$WINEPREFIX/drive_c/users/steamuser/AppData/Roaming/Factorio" \
+    "$WINEPREFIX/drive_c/users/steamuser/Games/Age of Mythology Retold"
+  windows_drive "$WINDOWS"
+  fake_command "$SANDBOX/bin/kscreen-doctor" 1
+  # 7z e -so <archive> <member>: the member's content on stdout
+  printf '#!/bin/sh\necho "$4"\n' >"$SANDBOX/bin/7z"
+  chmod +x "$SANDBOX/bin/7z"
+  PATH=$SANDBOX/bin:$PATH
+}
+
+windows_drive() {
+  printf '%s\n' "WINDOWS_USER_PATH='$1'" "WINDOWS_ROAMING_PATH='$1/AppData/Roaming'" \
+    >"$CONFIG_DIR/scb.local.conf"
+}
+
+# launch <profile> <id> [<command>]
+launch() {
+  SCB_CONFIGDIR=$CONFIG_DIR
+  SCB_APPID=$2
+  command=${3:-"\"$GAME_DIR/Game.exe\""}
+  source "$CONFIG_DIR/$1.conf"
+}
+
+# launch_game <id> [<command>]: status 1 when the config dropped the command or left a WINE*,
+# PROTON*, DXVK*, VKD3D* or VKBASALT_CONFIG_FILE variable unexported, which the game would not see.
+launch_game() {
+  local launched=${2:-"\"$GAME_DIR/Game.exe\""}
+  local unexported
+
+  launch scb "$1" "$launched"
+
+  if [[ $command != "$launched"* ]]; then
+    return 1
+  fi
+
+  unexported=$(declare -p \
+    | grep -E '^declare -[^x ]+ (WINE|PROTON|DXVK|VKD3D|VKBASALT_CONFIG_FILE)' || true)
+  [[ -z $unexported ]]
+}
+
+tracked_games() {
+  find "$REPO_ROOT/games" -name '*.conf' -not -name '*.local.conf' \
+    | sed -E "s#^$REPO_ROOT/games/(steam/)?##; s#\\.conf\$##" | sort
+}
+
+# launch_tracked_games <label>
+launch_tracked_games() {
+  local game
+
+  for game in $(tracked_games); do
+    check_status "$game $1" 0 launch_game "$game"
+  done
+}
+
 test_profile_defaults() {
   local profile
   local expected
@@ -63,6 +137,63 @@ auto_display_after_configs() {
 test_auto_display_needs_gamescope() {
   check_equals "gamescope off" "0 0 0 0 1" "$(auto_display_after_configs disable_gamescope)"
   check_equals "gamescope on" "1 1 1 1 1" "$(auto_display_after_configs enable_gamescope)"
+}
+
+test_entry_points() {
+  local profile
+
+  game_install
+  echo 'SAW="$PROFILE_SAW $GAME_FILENAME $SCB_AUTO_HDR $SCB_AUTO_RES ${SCB_NOSCOPE-}"' \
+    >"$CONFIG_DIR/games/lutris/g.conf"
+
+  for profile in scb noscope gamemode; do
+    echo 'export SCB_AUTO_HDR=1; PROFILE_SAW="$GAME_FILENAME $SCB_GAME_NATIVE"' \
+      >"$CONFIG_DIR/$profile.local.conf"
+    check_equals "$profile.conf: local layers, then game config" "Game.exe 0 Game.exe 1 1 1" "$(
+      if [[ $profile == gamemode ]]; then
+        SCB_GAMEMODE=1
+      fi
+      launch "$profile" lutris/g >/dev/null
+      echo "$SAW"
+    )"
+    check_equals "$profile.conf native: the local layer sees it" " 1" "$(
+      if [[ $profile == gamemode ]]; then
+        SCB_GAMEMODE=1
+      fi
+      launch "$profile" lutris/g "\"$GAME_DIR/game.sh\"" >/dev/null
+      echo "$PROFILE_SAW"
+    )"
+  done
+}
+
+test_tracked_games_launch() {
+  local before
+
+  game_install
+  before=$(find "$CONFIG_DIR" "$WINDOWS" -printf '%p %s\n' | sort || true)
+
+  launch_tracked_games launches
+
+  check_equals "repository and Windows files changed" "" \
+    "$(diff <(echo "$before") <(find "$CONFIG_DIR" "$WINDOWS" -printf '%p %s\n' | sort) || true)"
+}
+
+test_failing_layer_stops_launch() {
+  local layer
+  local profile
+
+  game_install
+
+  for layer in env local.env conf local.conf; do
+    echo false >"$CONFIG_DIR/games/lutris/broken.$layer"
+    check_status "a failing game .$layer" 1 launch scb lutris/broken
+    rm "$CONFIG_DIR/games/lutris/broken.$layer"
+  done
+
+  for profile in scb noscope gamemode; do
+    echo false >"$CONFIG_DIR/$profile.local.conf"
+    check_status "a failing $profile.local.conf" 1 launch "$profile" lutris/g
+  done
 }
 
 run_tests

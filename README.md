@@ -4,3 +4,14 @@ Personal configuration for the [ScopeBuddy](https://github.com/OpenGamingCollect
 launcher, a Steam / Lutris / Heroic launch wrapper that runs the game's command, inside
 gamescope or without it. This repo holds the Bash framework and the per-game configs that
 ScopeBuddy sources at launch.
+
+## Stack
+
+- Bash, sourced into the launcher's shell: no build step.
+
+## Start
+
+1. Clone this repository to `$XDG_CONFIG_HOME/scopebuddy` (`~/.config/scopebuddy` when
+   `XDG_CONFIG_HOME` is unset): the launcher reads it from there.
+
+The rest of the docs: [`docs/README.md`](docs/README.md).

@@ -1,12 +1,13 @@
 # Proton helpers
 
-The `helpers/proton.sh` helpers: Proton, DXVK, vkd3d-proton and upscaler variables.
+The `helpers/proton.sh` helpers: Proton, DXVK, vkd3d-proton, upscaler and GPU variables.
 
 ## Sections
 
-- How it works: the CachyOS-only gate · upscaler upgrades · sync · Wayland · DXVK and vkd3d low
-  latency · vkd3d descriptor heaps · D7VK and d8vk · DLSS upgrade and indicator
-- Reference: Proton, DXVK and vkd3d · DLSS
+- How it works: the CachyOS-only gate · upscaler upgrades · sync · Wayland · Reflex · DXVK and
+  vkd3d low latency · vkd3d descriptor heaps · NVIDIA GPU · Intel GPU and Steam Deck · D7VK and
+  d8vk · DLSS upgrade and indicator
+- Reference: Proton, DXVK and vkd3d · GPU, DLSS and Steam Deck
 
 ## How it works
 
@@ -44,6 +45,12 @@ Both builds switch to the Wayland driver only when `WAYLAND_DISPLAY` is set, and
 differ on the Steam overlay and on Steam Input under Wayland
 ([CachyOS and GE](../proton/builds.md#cachyos-and-ge)).
 
+### Reflex
+
+`enable_proton_vkreflex` makes both builds load the Reflex layer only when the `nvidia` kernel
+module is loaded and NVAPI is not disabled (`PROTON_DISABLE_NVAPI`, or a title on the build's
+own disable-NVAPI list; `PROTON_FORCE_NVAPI` does not lift it).
+
 ### DXVK and vkd3d low latency
 
 Enabling `PROTON_DXVK_LOWLATENCY` on CachyOS installs that build's `dxvk-low-latency` DXVK in
@@ -71,6 +78,19 @@ turns it off on NVIDIA's driver, against DX12 scenes rendered black but for the 
 and sets that variable to `1`, `disable_proton_vkd3d_heap` adds the opt-out and sets it to `0`.
 Confirm which path a game took by launching with `VKD3D_DEBUG=info`: the log shows
 `VK_EXT_descriptor_heap enabled`, or GE's `Disabling VK_EXT_descriptor_heap on NVIDIA` line.
+
+### NVIDIA GPU
+
+`PROTON_FORCE_NVAPI=1` makes both builds export `DXVK_NVAPI_ALLOW_OTHER_DRIVERS=1`,
+`DXVK_NVAPI_DRIVER_VERSION=99999` and `WINE_HIDE_AMD_GPU=1` whatever the GPU, so an NVIDIA host
+calls `enable_proton_nvidia_gpu` in its `<profile>.local.conf`.
+
+### Intel GPU and Steam Deck
+
+`enable_proton_intel_gpu` (`PROTON_HIDE_INTEL_GPU=0`) shows the iGPU to a title the build hides
+it from (both builds' own list).
+
+`SteamDeck` is read by the game and both Proton builds.
 
 ### D7VK and d8vk
 
@@ -118,6 +138,7 @@ gets the copy from the next launch.
 | `enable_proton_wow64` / `disable_proton_wow64`                           | `PROTON_USE_WOW64` 1 / 0                                                         | both         |
 | `enable_proton_ntsync` / `disable_proton_ntsync`                         | `PROTON_NO_FSYNC` + `PROTON_NO_NTSYNC` 1/0 / 0/1                                 | both         |
 | `enable_proton_wayland` / `disable_proton_wayland`                       | `PROTON_ENABLE_WAYLAND` 1 / 0                                                    | both         |
+| `enable_proton_vkreflex` / `disable_proton_vkreflex`                     | `DXVK_NVAPI_VKREFLEX` 1 / 0                                                      | both         |
 | `enable_proton_dxvk_lowlatency` / `disable_proton_dxvk_lowlatency`       | `PROTON_DXVK_LOWLATENCY` 1 / 0                                                   | CachyOS only |
 | `enable_proton_vkd3d_lowlatency` / `disable_proton_vkd3d_lowlatency`     | `PROTON_VKD3D_LOWLATENCY` 1 / 0                                                  | CachyOS only |
 | `enable_proton_vkd3d_heap` / `disable_proton_vkd3d_heap`                 | `PROTON_VKD3D_DESCRIPTOR_HEAP` 1 / 0 + `VKD3D_CONFIG` `no_descriptor_heap`       | both         |
@@ -129,9 +150,13 @@ gets the copy from the next launch.
 | `enable_proton_ffx3_upgrade` / `disable_proton_ffx3_upgrade`             | `PROTON_FFX3_UPGRADE` `<version>` / 0                                            | CachyOS only |
 | `enable_proton_ffx4_upgrade` / `disable_proton_ffx4_upgrade`             | `PROTON_FFX4_UPGRADE` `<version>` / 0                                            | CachyOS only |
 
-### DLSS
+### GPU, DLSS and Steam Deck
 
 | Function                                                         | Exports                                                                                              |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `enable_proton_nvidia_gpu` / `disable_proton_nvidia_gpu`         | `PROTON_FORCE_NVAPI` + `PROTON_HIDE_NVIDIA_GPU` 1/0 / 0/1                                            |
+| `enable_proton_intel_gpu` / `disable_proton_intel_gpu`           | `PROTON_HIDE_INTEL_GPU` 0 / 1                                                                        |
+| `enable_proton_smooth_motion` / `disable_proton_smooth_motion`   | `NVPRESENT_ENABLE_SMOOTH_MOTION` 1 / 0                                                               |
 | `enable_proton_dlss_indicator` / `disable_proton_dlss_indicator` | `PROTON_DLSS_INDICATOR` 1 / 0, with `DXVK_NVAPI_SET_NGX_DEBUG_OPTIONS` set / unset                   |
 | `enable_proton_dlss_upgrade` / `disable_proton_dlss_upgrade`     | `PROTON_DLSS_UPGRADE` and the SR / RR preset variables ([DLSS upgrade](#dlss-upgrade-and-indicator)) |
+| `enable_proton_steam_deck` / `disable_proton_steam_deck`         | `SteamDeck` 1 / 0 (handheld spoof)                                                                   |

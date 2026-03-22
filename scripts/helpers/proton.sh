@@ -1,4 +1,4 @@
-# Variables for Proton, DXVK, vkd3d-proton and the upscalers, VKD3D_CONFIG included, and the
+# Variables for Proton, DXVK, vkd3d-proton and the GPU driver, VKD3D_CONFIG included, and the
 # DLSS DLLs GE's Streamline upgrade needs in the prefix.
 
 # __proton_cachyos <variable>: 1, with a warning naming <variable>, off Proton-CachyOS.
@@ -248,4 +248,46 @@ enable_proton_ffx4_upgrade() {
 
 disable_proton_ffx4_upgrade() {
   _require_proton_cachyos "PROTON_FFX4_UPGRADE" 0
+}
+
+enable_proton_nvidia_gpu() {
+  export PROTON_FORCE_NVAPI=1
+  export PROTON_HIDE_NVIDIA_GPU=0
+}
+
+disable_proton_nvidia_gpu() {
+  export PROTON_FORCE_NVAPI=0
+  export PROTON_HIDE_NVIDIA_GPU=1
+}
+
+enable_proton_intel_gpu() {
+  export PROTON_HIDE_INTEL_GPU=0
+}
+
+disable_proton_intel_gpu() {
+  export PROTON_HIDE_INTEL_GPU=1
+}
+
+enable_proton_vkreflex() {
+  export DXVK_NVAPI_VKREFLEX=1
+}
+
+disable_proton_vkreflex() {
+  export DXVK_NVAPI_VKREFLEX=0
+}
+
+enable_proton_smooth_motion() {
+  export NVPRESENT_ENABLE_SMOOTH_MOTION=1
+}
+
+disable_proton_smooth_motion() {
+  export NVPRESENT_ENABLE_SMOOTH_MOTION=0
+}
+
+enable_proton_steam_deck() {
+  export SteamDeck=1
+}
+
+disable_proton_steam_deck() {
+  export SteamDeck=0
 }

@@ -20,12 +20,12 @@ split again by that `eval`, so a value holding spaces needs its own quotes insid
 
 ### NVIDIA driver-profile settings
 
-`DXVK_NVAPI_DRS_SETTINGS` takes `<setting>=<value>` pairs, a setting named by its hex id or by
-its name (both builds' own default, `ngx_dlss_sr_override=on,…`), applied when `nvapi64.dll`
-initialises. The settings apply only while NVAPI is on
-([NVIDIA libraries and NVAPI](#nvidia-libraries-and-nvapi)). Set here, the variable replaces
-whole the DLSS override defaults both builds' `protonfixes` put in it when the DLSS upgrade is
-on.
+`DXVK_NVAPI_DRS_SETTINGS` takes `<setting>=<value>` pairs, a setting named by its hex id (as in
+`games/steam/35140.conf`) or by its name (both builds' own default,
+`ngx_dlss_sr_override=on,…`), applied when `nvapi64.dll` initialises. The settings apply only
+while NVAPI is on ([NVIDIA libraries and NVAPI](#nvidia-libraries-and-nvapi)). Set here, the
+variable replaces whole the DLSS override defaults both builds' `protonfixes` put in it when
+the DLSS upgrade is on.
 
 ### FSR4 multi-frame generation
 

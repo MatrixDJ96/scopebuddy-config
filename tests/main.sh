@@ -77,6 +77,10 @@ launch_tracked_games() {
   for game in $(tracked_games); do
     check_status "$game $1" 0 launch_game "$game"
   done
+
+  for game in 108600 427520; do
+    check_status "$game native $1" 0 launch_game "$game" "\"$GAME_DIR/game.sh\""
+  done
 }
 
 test_profile_defaults() {
@@ -176,6 +180,33 @@ test_tracked_games_launch() {
 
   check_equals "repository and Windows files changed" "" \
     "$(diff <(echo "$before") <(find "$CONFIG_DIR" "$WINDOWS" -printf '%p %s\n' | sort) || true)"
+  check_equals "108600 save link" "$WINDOWS/Zomboid" "$(readlink "$HOME/.local/share/Zomboid")"
+}
+
+test_factorio_links_follow_launch_kind() {
+  local saves
+  local roaming="$WINEPREFIX/drive_c/users/steamuser/AppData/Roaming/Factorio"
+
+  game_install
+  saves=$WINDOWS/AppData/Roaming/Factorio
+  launch_game 427520
+  check_equals "a Windows launch links the prefix" "$saves" "$(readlink "$roaming")"
+  check_status "a Windows launch keeps ~/.factorio" 1 test -L "$HOME/.factorio"
+
+  rm "$roaming"
+  mkdir "$roaming"
+  launch_game 427520 "\"$GAME_DIR/game.sh\""
+  check_equals "a native launch links ~/.factorio" "$saves" "$(readlink "$HOME/.factorio")"
+  check_status "a native launch keeps the prefix folder" 1 test -L "$roaming"
+}
+
+# A file where the drive should be mounted makes every mkdir under it fail.
+test_tracked_games_launch_without_windows_drive() {
+  game_install
+  : >"$SANDBOX/unmounted"
+  windows_drive "$SANDBOX/unmounted/Windows"
+  cd "$GAME_DIR"
+  launch_tracked_games "launches from its directory without Windows"
 }
 
 test_failing_layer_stops_launch() {

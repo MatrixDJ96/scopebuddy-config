@@ -33,7 +33,8 @@ Each entry point runs the same three steps:
 `resolve_game_executable` sets `SCB_GAME_NATIVE` once: 0 for a Windows launch (an absolute
 `.exe` in `${command}` and a `WINEPREFIX`), 1 otherwise (a Linux build, an RPCS3 title). The
 helpers do not check `GAME_*` or `WINEPREFIX`: a config for a Windows-only game assumes a
-Windows launch, and a file serving both kinds branches on `SCB_GAME_NATIVE`.
+Windows launch, and a file serving both kinds branches on `SCB_GAME_NATIVE`
+(`games/steam/427520.conf`).
 
 ### Override order
 

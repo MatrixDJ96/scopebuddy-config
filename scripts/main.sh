@@ -5,6 +5,7 @@ source "${SCB_CONFIGDIR}/scripts/globals.sh"
 source "${SCB_CONFIGDIR}/scripts/helpers/log.sh"
 
 source "${SCB_CONFIGDIR}/scripts/helpers/launcher.sh"
+source "${SCB_CONFIGDIR}/scripts/helpers/gamescope.sh"
 
 source "${SCB_CONFIGDIR}/scripts/helpers/proton.sh"
 source "${SCB_CONFIGDIR}/scripts/helpers/wine.sh"
@@ -23,7 +24,15 @@ apply_profile_defaults() {
   enable_proton_wayland
 
   case "${profile_name}" in
-    scb | noscope | gamemode) ;;
+    scb)
+      disable_gamescope
+      ;;
+    noscope)
+      disable_gamescope
+      ;;
+    gamemode)
+      enable_gamescope
+      ;;
     *)
       scb_log "Unknown profile: ${profile_name}"
       return 1

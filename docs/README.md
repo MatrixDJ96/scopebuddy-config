@@ -13,6 +13,8 @@ Index of the docs: each line says when to read its file.
 
 - [Launcher](helpers/launcher.md): read before setting an `SCB_AUTO_*` toggle, or when a launch
   exits 1 on a display backend.
+- [Gamescope](helpers/gamescope.md): read before switching gamescope on or off, adding a flag
+  or capping the framerate.
 - [Proton](helpers/proton.md): read before calling a Proton, DXVK, vkd3d, upscaler or GPU
   helper.
 - [Wine](helpers/wine.md): read before running a command in the prefix or writing the registry.

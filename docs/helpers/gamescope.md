@@ -18,8 +18,10 @@ not `-w`).
 ### The two modes
 
 `enable_gamescope` switches to gamescope mode: `MANGOHUD=0`, `SCB_NOSCOPE=0`, then
-`PROTON_ENABLE_WAYLAND=0` where it was not 0, and the flags `--mangoapp -f`. In Game Mode or
-without the gamescope binary it warns and runs `disable_gamescope` instead
+`PROTON_ENABLE_WAYLAND=0` where it was not 0, and the flags `--mangoapp -f`. It adds
+`--hdr-enabled` when `kscreen-doctor` reports the primary output in HDR; that check needs `jq`,
+and without it the flag is never added. In Game Mode or without the gamescope binary it warns
+and runs `disable_gamescope` instead
 ([Game Mode](../architecture/loading-order.md#game-mode-and-scb_noscope)). A config that calls
 it must not export `MANGOHUD=1`
 ([gamescope and standalone MangoHud together](../pitfalls.md#gamescope-and-standalone-mangohud-together)).

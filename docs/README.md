@@ -24,6 +24,7 @@ Index of the docs: each line says when to read its file.
 
 - [Builds](proton/builds.md): read before upgrading Proton or ScopeBuddy, or relying on a
   variable one build alone reads.
+- [HDR](proton/hdr.md): read before turning HDR on for a game.
 
 ## Pitfalls
 

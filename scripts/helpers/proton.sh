@@ -132,6 +132,16 @@ disable_proton_d7vk() {
   export PROTON_NO_D7VK=1
 }
 
+enable_proton_hdr() {
+  export DXVK_HDR=1
+  export DXVK_NO_HDR=0
+}
+
+disable_proton_hdr() {
+  export DXVK_HDR=0
+  export DXVK_NO_HDR=1
+}
+
 # enable_proton_dlss_upgrade [<version>|latest|<sr>] [<sr>|<rr>] [<rr>]
 # A lone letter is the SR preset.
 enable_proton_dlss_upgrade() {

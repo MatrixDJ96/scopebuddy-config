@@ -8,6 +8,24 @@ mode_state() {
   echo "${SCB_NOSCOPE-} ${MANGOHUD-} ${PROTON_ENABLE_WAYLAND--} [${SCB_GAMESCOPE_ARGS-}]"
 }
 
+# fake_display <primary hdr> <other hdr>: a kscreen-doctor listing the primary output last.
+fake_display() {
+  cat >"$KSCREEN_COMMAND" <<EOF
+#!/bin/sh
+if [ "\$1" != -j ]; then
+  exit 1
+fi
+cat <<'JSON'
+{"outputs": [
+  {"enabled": false, "priority": 0, "hdr": true},
+  {"enabled": true, "priority": 2, "hdr": $2},
+  {"enabled": true, "priority": 1, "hdr": $1}
+]}
+JSON
+EOF
+  chmod +x "$KSCREEN_COMMAND"
+}
+
 test_mode_switch() {
   enable_proton_wayland
   enable_gamescope >/dev/null
@@ -64,6 +82,21 @@ test_flags_added_once() {
 
   remove_gamescope_flag "-b" >/dev/null
   check_equals "removed" "-w 1920" "$SCB_GAMESCOPE_ARGS"
+}
+
+test_hdr_follows_primary_output() {
+  fake_display true false
+  enable_gamescope >/dev/null
+  check_equals "primary in HDR" "--mangoapp -f --hdr-enabled" "$SCB_GAMESCOPE_ARGS"
+
+  disable_gamescope >/dev/null
+  fake_display false true
+  enable_gamescope >/dev/null
+  check_equals "primary in SDR" "--mangoapp -f" "$SCB_GAMESCOPE_ARGS"
+
+  fake_command "$KSCREEN_COMMAND" 1
+  enable_gamescope >/dev/null
+  check_equals "kscreen-doctor failing" "--mangoapp -f" "$SCB_GAMESCOPE_ARGS"
 }
 
 run_tests

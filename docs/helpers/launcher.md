@@ -22,6 +22,9 @@ backend is wlroots, no gamescope `-O` (`--prefer-output`) output is given, and `
 gamescope's arguments, so `load_game_configs` sets them to `0` after the configs whenever
 gamescope stays off, in Game Mode too.
 
+What `SCB_AUTO_HDR=1` makes the launcher do:
+[launcher auto HDR](../proton/hdr.md#launcher-auto-hdr).
+
 ## Reference
 
 | Function                                               | Exports                      |

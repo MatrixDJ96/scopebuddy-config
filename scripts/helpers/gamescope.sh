@@ -100,6 +100,31 @@ __apply_framerate_limit() {
   fi
 }
 
+# 0 when KDE reports HDR on its primary output: the enabled one with the lowest priority number.
+__display_hdr_enabled() {
+  local kscreen=${KSCREEN_COMMAND:-kscreen-doctor}
+  local primary='(.outputs | map(select(.enabled)) | sort_by(.priority))[0].hdr'
+  local outputs
+  local hdr=0
+
+  if ! command -v "${kscreen}" >/dev/null; then
+    scb_log_warning "HDR not detected: ${kscreen} not found"
+    return 1
+  fi
+
+  if ! outputs=$("${kscreen}" -j 2>/dev/null); then
+    scb_log_warning "HDR not detected: ${kscreen} -j failed"
+    return 1
+  fi
+
+  if [[ $(jq -r "${primary}" <<<"${outputs}" 2>/dev/null || true) == "true" ]]; then
+    hdr=1
+  fi
+
+  scb_log "Display HDR: ${hdr}"
+  [[ ${hdr} == "1" ]]
+}
+
 # 0 when gamescope can start: installed, and not in Game Mode, where a nested one fails.
 __gamescope_available() {
   if [[ ${SCB_GAMEMODE:-0} == "1" ]]; then
@@ -131,6 +156,10 @@ __apply_gamescope_mode() {
   if [[ ${SCB_NOSCOPE} == "0" ]]; then
     export MANGOHUD=0
     add_gamescope_flag "--mangoapp" "-f"
+
+    if __display_hdr_enabled; then
+      add_gamescope_flag "--hdr-enabled"
+    fi
   else
     export MANGOHUD=1
     remove_gamescope_flag "--mangoapp" "-f" "--hdr-enabled"

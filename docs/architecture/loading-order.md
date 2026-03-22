@@ -1,6 +1,7 @@
 # Loading order
 
-Which files a launch sources, in which order, and which layer a value belongs in.
+Which files a launch sources, in which order, which layer a value belongs in, and how a launch
+ends up in gamescope or standalone MangoHud.
 
 ## How it works
 
@@ -42,19 +43,37 @@ Effective override order, last wins:
 <profile>.conf → <profile>.local.conf → game.env → game.local.env → game.conf → game.local.conf
 ```
 
+The `.env` pair sets the values a game config reads, so every value is in place before the
+`.conf` writes it into the prefix or a gamescope flag.
+
 ### Local layers
 
 Any `*.local.conf` or `*.local.env` is gitignored; the ones below are layered on their tracked
-file (the shell layers sourced). They hold machine-specific or experimental settings:
+file (the shell layers sourced, the MangoHud ones appended). They hold machine-specific or
+experimental settings:
 
 - `scb.local.conf`, `noscope.local.conf`, `gamemode.local.conf`: overrides for each profile
+- `mangohud/MangoHud.local.conf`, `mangohud/presets.local.conf`: machine-specific overlay and
+  presets
 - `games/<provider>/<id>.local.env`: per-game local values (resolution, refresh rate)
 - `games/<provider>/<id>.local.conf`: per-game local tweak
 
+### Profile defaults
+
+On the desktop the `scb` and `noscope` profiles start in standalone-MangoHud mode and a game
+config opts into gamescope with `enable_gamescope`. The defaults overwrite the same variables
+set in the launch options: set those in a `.local.conf` instead.
+
 ### Game Mode and `SCB_NOSCOPE`
 
+- In Game Mode the launcher forces `SCB_NOSCOPE=1` before the configs and `MANGOHUD=0` after
+  them, but branches on `SCB_NOSCOPE` only after the configs ran, so a config that set it to 0
+  would start a nested gamescope, which fails.
 - Without the gamescope binary (`GAMESCOPE_BIN`, default `gamescope`) the launcher also forces
   `SCB_NOSCOPE=1`.
+- Anywhere else, with the gamescope binary installed, a config calling `enable_gamescope` wins
+  over an `SCB_NOSCOPE=1` set at launch: the launcher sourced `noscope.conf` and runs
+  gamescope.
 
 ## Reference
 
@@ -64,6 +83,11 @@ file (the shell layers sourced). They hold machine-specific or experimental sett
 | ------------------------ | -------------------------------------------------------------------- |
 | `apply_profile_defaults` | Apply a profile's defaults; log and return 1 on an unknown profile   |
 | `load_game_configs`      | Source the game's files, then drop unused pad and display settings   |
+
+`apply_profile_defaults` accepts `scb`, `noscope` or `gamemode`. It sets the `SCB_AUTO_*`
+toggles, WOW64, NTSYNC, Proton's Wayland driver, Steam Input off (X11 sessions included), and
+the MangoHud files, then calls `disable_gamescope` (`scb`, `noscope`) or `enable_gamescope`
+(`gamemode`).
 
 `load_game_configs` sources the game `.env` and `.local.env`, then the game config and its
 `.local.conf`. Then, with `PROTON_NO_STEAMINPUT` non-zero, it unsets

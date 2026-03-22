@@ -75,6 +75,8 @@ first (mods, `install_d3d8to9`); the export replaces any value Lutris set.
 
 | Variable           | Effect                                                                                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SCB_PRE_COMMAND`  | Shell snippet evaluated before gamescope starts ([`SCB_PRE_COMMAND` runs only with gamescope](../pitfalls.md#scb_pre_command-runs-only-with-gamescope)) |
+| `SCB_POST_COMMAND` | Shell snippet evaluated when the launcher exits ([`SCB_PRE_COMMAND` runs only with gamescope](../pitfalls.md#scb_pre_command-runs-only-with-gamescope)) |
 | `SCB_NESTEDFIX`    | Steam overlay and input fix for nested gamescope; on by default                                                                                         |
 
 ### Proton
@@ -87,6 +89,7 @@ first (mods, `install_d3d8to9`); the export replaces any value Lutris set.
 | `WINEDLLOVERRIDES`                                                                                            | Wine; both builds append their own entries after it | DLL load order ([DLL overrides](#dll-overrides))                                                         |
 | `PROTON_USE_OPTISCALER`                                                                                       | both builds' `protonfixes`                          | OptiScaler as `dxgi.dll`                                                                                 |
 | `PROTON_LOCAL_SHADER_CACHE`                                                                                   | both builds' `protonfixes`                          | Per-game shader caches ([protonfixes](#protonfixes-and-its-downloads))                                   |
+| `PROTON_FORCE_HDR`                                                                                            | Proton-GE                                           | Forces HDR on an SDR-reporting compositor ([HDR](hdr.md))                                                |
 | `PROTON_USE_SDL` / `PROTON_PREFER_SDL`                                                                        | both builds                                         | Input through SDL: sets `PROTON_DISABLE_HIDRAW=1` and `PROTON_NO_STEAMINPUT=1`                           |
 | `PROTON_DISABLE_NVAPI`                                                                                        | both builds                                         | No `nvapi64.dll` in the prefix ([NVIDIA libraries and NVAPI](#nvidia-libraries-and-nvapi))               |
 | `PROTON_NVIDIA_LIBS`, `PROTON_NVIDIA_NVCUDA` / `_NVENC` / `_NVML` / `_NVOPTIX`, `PROTON_NVIDIA_LIBS_NO_32BIT` | both builds                                         | NVIDIA libraries inside the prefix                                                                       |

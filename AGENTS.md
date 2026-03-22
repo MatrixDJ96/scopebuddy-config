@@ -39,6 +39,11 @@ tests/run.sh             # every test; no real prefix, no network where `unshare
   `load_framework` sandbox, its fixtures are named functions, and the file ends with
   `run_tests`.
 
+## Gotchas
+
+- A test that reads MangoHud sets `MANGOHUD_PATH` to a fixture: the host's gitignored
+  `mangohud/MangoHud.local.conf` would otherwise change the expected value.
+
 ## Docs
 
 - `docs/README.md`: read first to find which doc covers a task.

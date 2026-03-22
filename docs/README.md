@@ -13,6 +13,8 @@ Index of the docs: each line says when to read its file.
 
 - [Launcher](helpers/launcher.md): read before setting an `SCB_AUTO_*` toggle, or when a launch
   exits 1 on a display backend.
+- [Gamescope](helpers/gamescope.md): read before switching gamescope on or off, adding a flag,
+  capping the framerate or changing the MangoHud files.
 - [Proton](helpers/proton.md): read before calling a Proton, DXVK, vkd3d, upscaler or GPU
   helper.
 - [Game](helpers/game.md): read before swapping the executable, copying or downloading game
@@ -22,6 +24,7 @@ Index of the docs: each line says when to read its file.
 
 - [Builds](proton/builds.md): read before upgrading Proton or ScopeBuddy, or relying on a
   variable one build alone reads.
+- [HDR](proton/hdr.md): read before turning HDR on for a game.
 - [Variables](proton/variables.md): read before exporting a variable no helper sets.
 
 ## How-to

@@ -154,7 +154,7 @@ gets the copy from the next launch.
 | `enable_proton_d7vk` / `disable_proton_d7vk`                             | `PROTON_D7VK_DDRAW` 1 / 0 + `PROTON_NO_D7VK` 0 / 1                               | both         |
 | `enable_proton_ffx3_upgrade` / `disable_proton_ffx3_upgrade`             | `PROTON_FFX3_UPGRADE` `<version>` / 0                                            | CachyOS only |
 | `enable_proton_ffx4_upgrade` / `disable_proton_ffx4_upgrade`             | `PROTON_FFX4_UPGRADE` `<version>` / 0                                            | CachyOS only |
-| `enable_proton_hdr` / `disable_proton_hdr`                               | `DXVK_HDR` + `DXVK_NO_HDR` 1/0 / 0/1                                             | both         |
+| `enable_proton_hdr` / `disable_proton_hdr`                               | `DXVK_HDR` + `DXVK_NO_HDR` 1/0 / 0/1 ([HDR](../proton/hdr.md))                   | both         |
 
 ### GPU, DLSS and Steam Deck
 

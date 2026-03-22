@@ -7,6 +7,8 @@ ScopeBuddy sources at launch.
 
 ## Stack
 
+- ScopeBuddy launcher at `/usr/bin/scopebuddy`, and Proton-CachyOS or Proton-GE
+  ([tested versions](docs/proton/builds.md#tested-versions)).
 - Bash, sourced into the launcher's shell: no build step.
 
 ## Start

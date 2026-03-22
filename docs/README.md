@@ -13,8 +13,14 @@ Index of the docs: each line says when to read its file.
 
 - [Launcher](helpers/launcher.md): read before setting an `SCB_AUTO_*` toggle, or when a launch
   exits 1 on a display backend.
+- [Proton](helpers/proton.md): read before calling a Proton, DXVK or vkd3d helper.
 - [Wine](helpers/wine.md): read before running a command in the prefix or writing the registry.
 - [Game](helpers/game.md): read before reading or swapping the game executable.
+
+## Proton
+
+- [Builds](proton/builds.md): read before upgrading Proton or ScopeBuddy, or relying on a
+  variable one build alone reads.
 
 ## Pitfalls
 

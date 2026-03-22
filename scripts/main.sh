@@ -6,6 +6,7 @@ source "${SCB_CONFIGDIR}/scripts/helpers/log.sh"
 
 source "${SCB_CONFIGDIR}/scripts/helpers/launcher.sh"
 
+source "${SCB_CONFIGDIR}/scripts/helpers/proton.sh"
 source "${SCB_CONFIGDIR}/scripts/helpers/wine.sh"
 
 source "${SCB_CONFIGDIR}/scripts/helpers/game.sh"
@@ -16,6 +17,10 @@ apply_profile_defaults() {
   enable_auto_res
   enable_auto_vrr
   disable_auto_hdr
+
+  enable_proton_wow64
+  enable_proton_ntsync
+  enable_proton_wayland
 
   case "${profile_name}" in
     scb | noscope | gamemode) ;;

@@ -26,3 +26,5 @@ __game_config=""
 __game_local_config=""
 
 __original_game_executable=""
+
+__proton_wayland_suspended=""

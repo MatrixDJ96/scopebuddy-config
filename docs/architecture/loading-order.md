@@ -44,8 +44,9 @@ Effective override order, last wins:
 <profile>.conf → <profile>.local.conf → game.env → game.local.env → game.conf → game.local.conf
 ```
 
-The `.env` pair sets the values a game config reads, so every value is in place before the
-`.conf` writes it into the prefix or a gamescope flag.
+The `.env` pair sets the values a game config reads (`games/lutris/warcraft-iii.env` is the
+example), so every value is in place before the `.conf` writes it into the prefix or a
+gamescope flag.
 
 ### Local layers
 

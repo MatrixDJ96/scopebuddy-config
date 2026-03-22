@@ -42,8 +42,9 @@ profile's plain `MANGOHUD=1` alone, wrapper-free.
 The launcher evaluates `SCB_PRE_COMMAND` immediately before it runs gamescope, so a config
 running with `SCB_NOSCOPE=1`, the state the `scb` and `noscope` defaults apply (`gamemode` in
 Game Mode), never sees it. A command that must run before the game starts belongs in the game
-config body, which both paths source. `SCB_POST_COMMAND` sits on an `EXIT` trap the launcher
-sets after the configs ran: it runs on both paths, but not when a config aborts the launch.
+config body, which both paths source (see the registry writes in
+`games/lutris/warcraft-iii.conf`). `SCB_POST_COMMAND` sits on an `EXIT` trap the launcher sets
+after the configs ran: it runs on both paths, but not when a config aborts the launch.
 
 ## A save folder is not linked
 

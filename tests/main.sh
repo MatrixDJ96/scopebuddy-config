@@ -83,6 +83,32 @@ launch_tracked_games() {
   done
 }
 
+# fake_display: primary output at 2560x1440 60 Hz, whose top rate at that size is 143.9 Hz.
+fake_display() {
+  cat >"$SANDBOX/bin/kscreen-doctor" <<'EOF'
+#!/bin/sh
+if [ "$1" != -j ]; then
+  exit 1
+fi
+cat <<'JSON'
+{"outputs": [
+  {"enabled": true, "connected": true, "priority": 2, "currentModeId": "8",
+   "modes": [{"id": "8", "refreshRate": 75, "size": {"width": 2560, "height": 1440}}]},
+  {"enabled": true, "connected": true, "priority": 1, "currentModeId": "1",
+   "modes": [{"id": "3", "refreshRate": 165, "size": {"width": 2560, "height": 1080}},
+             {"id": "1", "refreshRate": 60, "size": {"width": 2560, "height": 1440}},
+             {"id": "2", "refreshRate": 143.9, "size": {"width": 2560, "height": 1440}},
+             {"id": "5", "refreshRate": 100, "size": {"width": 2560, "height": 1440}}]}
+]}
+JSON
+EOF
+}
+
+# registry_value <name>
+registry_value() {
+  sed -n "s/.*\[\/v\] \[$1\] \[\/t\] \[[A-Z_]*\] \[\/d\] \[\(.*\)\] \[\/f\]\$/\1/p" "$STUB_LOG"
+}
+
 test_profile_defaults() {
   local profile
   local expected
@@ -225,6 +251,20 @@ test_failing_layer_stops_launch() {
     echo false >"$CONFIG_DIR/$profile.local.conf"
     check_status "a failing $profile.local.conf" 1 launch "$profile" lutris/g
   done
+}
+
+test_warcraft_iii_registry() {
+  game_install
+  fake_display
+  echo 'RES_WIDTH=2560 RES_HEIGHT=1440 MAX_FPS=90' \
+    >"$CONFIG_DIR/games/lutris/warcraft-iii.local.env"
+
+  launch scb lutris/warcraft-iii >/dev/null
+  check_equals "framerate and DLL override" "90 d3d8.dll=n,b" \
+    "$PROTON_FRAME_RATE $WINEDLLOVERRIDES"
+  check_equals "display values" "2560 1440 144 90" "$(registry_value reswidth) \
+$(registry_value resheight) $(registry_value refreshrate) $(registry_value maxfps)"
+  check_equals "install path" "Z:${GAME_DIR//\//\\}" "$(registry_value InstallPath)"
 }
 
 run_tests

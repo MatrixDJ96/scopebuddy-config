@@ -11,7 +11,8 @@ How to give a game its own config file and check that the launch reads it.
    save under `games/heroic/<id>.conf` or `games/ubisoft/<id>.conf`. Any other launcher
    (Lutris, RPCS3) is not detected: set `SCB_APPID=<provider>/<id>` in the game's environment
    (Lutris: the game's environment variables) and save as `games/<provider>/<id>.conf`. A game
-   with both a Windows and a Linux build branches on `SCB_GAME_NATIVE`
+   with both a Windows and a Linux build branches on `SCB_GAME_NATIVE`, as
+   `games/steam/427520.conf` does
    ([launch kind](../architecture/loading-order.md#launch-kind)).
 3. Add helper calls. The existing files in `games/` are the working examples: copy the closest
    one and adjust.

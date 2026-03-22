@@ -55,7 +55,7 @@ compatibility and the overlay.
 
 `WINEPREFIX` is the `WINEPREFIX` from the launch environment, else
 `${STEAM_COMPAT_DATA_PATH}/pfx`, else empty. Built from `STEAM_COMPAT_DATA_PATH` it is not
-exported.
+exported: only the `helpers/wine.sh` helpers pass it to a command.
 
 Before using the Windows-partition paths:
 [a save folder is not linked](../pitfalls.md#a-save-folder-is-not-linked).

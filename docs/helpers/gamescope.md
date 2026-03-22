@@ -1,7 +1,7 @@
 # Gamescope helpers
 
 The `helpers/gamescope.sh` helpers: gamescope flags, the gamescope and standalone-MangoHud
-modes, and the framerate limit.
+modes, the framerate limit and the MangoHud files.
 
 ## How it works
 
@@ -46,6 +46,14 @@ OpenGL, native Vulkan or wined3d ones, and a set `DXVK_FRAME_RATE` or `VKD3D_FRA
 over it. D3D8 games get the cap through d8vk (GE's default, `enable_proton_dxvk_d3d8` on
 CachyOS).
 
+### MangoHud files
+
+`set_mangohud_config` exports each file as the base, or the base with its `.local` layer
+merged; the base, with an error, when the merge fails. A merge leaves a temporary file
+([MangoHud temporary files pile up](../pitfalls.md#mangohud-temporary-files-pile-up)).
+`MangoHud.conf.example` lists MangoHud's options, the on-by-default ones uncommented;
+`presets.conf.example` holds two sample presets. Both are to copy from; nothing loads them.
+
 ## Reference
 
 | Function                | Purpose                                                                          |
@@ -55,3 +63,4 @@ CachyOS).
 | `enable_gamescope`      | Gamescope mode                                                                   |
 | `disable_gamescope`     | Standalone-MangoHud mode                                                         |
 | `set_framerate_limit`   | Cap fps (60 without an argument): gamescope `-r` or `PROTON_FRAME_RATE` per mode |
+| `set_mangohud_config`   | Export `MANGOHUD_CONFIGFILE` and `MANGOHUD_PRESETSFILE`                          |

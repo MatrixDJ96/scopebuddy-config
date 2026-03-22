@@ -99,4 +99,25 @@ test_hdr_follows_primary_output() {
   check_equals "kscreen-doctor failing" "--mangoapp -f" "$SCB_GAMESCOPE_ARGS"
 }
 
+test_mangohud_files() {
+  MANGOHUD_PATH=$SANDBOX/mangohud
+  mkdir -p "$MANGOHUD_PATH"
+  echo base=1 >"$MANGOHUD_PATH/MangoHud.conf"
+  echo preset=1 >"$MANGOHUD_PATH/presets.conf"
+
+  set_mangohud_config
+  check_equals "config without a local layer" "$MANGOHUD_PATH/MangoHud.conf" "$MANGOHUD_CONFIGFILE"
+  check_equals "presets without a local layer" "$MANGOHUD_PATH/presets.conf" "$MANGOHUD_PRESETSFILE"
+
+  echo local=1 >"$MANGOHUD_PATH/MangoHud.local.conf"
+  echo preset_local=1 >"$MANGOHUD_PATH/presets.local.conf"
+  set_mangohud_config
+  check_equals "merged config" "base=1  local=1 " "$(tr '\n' ' ' <"$MANGOHUD_CONFIGFILE")"
+  check_equals "merged presets" "preset=1  preset_local=1 " \
+    "$(tr '\n' ' ' <"$MANGOHUD_PRESETSFILE")"
+
+  TMPDIR=$SANDBOX/missing set_mangohud_config 2>/dev/null
+  check_equals "config when the merge fails" "$MANGOHUD_PATH/MangoHud.conf" "$MANGOHUD_CONFIGFILE"
+}
+
 run_tests

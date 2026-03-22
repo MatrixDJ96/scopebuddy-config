@@ -23,6 +23,8 @@ apply_profile_defaults() {
   enable_proton_ntsync
   enable_proton_wayland
 
+  set_mangohud_config
+
   case "${profile_name}" in
     scb)
       disable_gamescope

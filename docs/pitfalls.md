@@ -9,6 +9,14 @@ Editing a value in a `.conf` after the first launch does not update the prefix:
 value exists, and `set_prefix_registry_values` inherits this per entry. Delete the registry
 value or recreate the prefix.
 
+## MangoHud temporary files pile up
+
+Each launch with a `mangohud/MangoHud.local.conf` or `presets.local.conf` creates a `mktemp`
+file in `$TMPDIR` (else `/tmp`) that is never removed. `/tmp` is tmpfs, emptied at reboot, and
+`systemd-tmpfiles-clean.timer` deletes its files older than ten days (`q /tmp … 10d` in
+`/usr/lib/tmpfiles.d/tmp.conf`). Nothing to do: the files go at the next reboot or after ten
+days.
+
 ## Gamescope and standalone MangoHud together
 
 Gamescope and standalone MangoHud are mutually exclusive: do not `export MANGOHUD=1` in a
@@ -16,6 +24,13 @@ config that calls `enable_gamescope`. For an OpenGL game without gamescope, prep
 `mangohud` wrapper to `command`: it preloads MangoHud's OpenGL shim (not on a command line
 containing `cs2.sh` or `RiseOfTheTombRaider.sh`) and runs the command with `MANGOHUD=1`
 whatever the config exported (the installed 0.8.4 wrapper takes `--dlsym` as a no-op).
+
+## A game launcher's window turns black
+
+The Minecraft launcher started as `mangohud <launcher>` from a game config comes up as a black
+CEF window: the MangoHud wrapper on a launcher command blacks out its window. A Vulkan game
+behind such a launcher (the Minecraft instance renders through Vulkan) gets the HUD from the
+profile's plain `MANGOHUD=1` alone, wrapper-free.
 
 ## `SCB_PRE_COMMAND` runs only with gamescope
 

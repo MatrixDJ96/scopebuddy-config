@@ -1,4 +1,4 @@
-# Gamescope mode and flags, and the framerate limit.
+# Gamescope mode and flags, the framerate limit and the MangoHud config files.
 
 __set_gamescope_args() {
   __gamescope_args=("$@")
@@ -190,4 +190,45 @@ set_framerate_limit() {
 
   scb_log_info "Framerate limit: '${__framerate_limit}'"
   scb_log_info "PROTON_FRAME_RATE: '${PROTON_FRAME_RATE}'"
+}
+
+# __merge_mangohud_layer <base> <local> <tmpfile pattern>: prints the merged file, else <base>.
+__merge_mangohud_layer() {
+  local base="$1"
+  local local_layer="$2"
+  local merged
+
+  if [[ ! -f ${local_layer} ]]; then
+    printf '%s' "${base}"
+    return 0
+  fi
+
+  if merged="$(mktemp --tmpdir "$3")" \
+    && cat "${base}" >"${merged}" \
+    && printf '\n' >>"${merged}" \
+    && cat "${local_layer}" >>"${merged}"; then
+    printf '%s' "${merged}"
+    return 0
+  fi
+
+  rm -f "${merged}"
+  scb_log_error "Failed to merge ${local_layer}; ${base} applies alone" >&2
+  printf '%s' "${base}"
+}
+
+__prepare_mangohud_config() {
+  MANGOHUD_CONFIGFILE="$(__merge_mangohud_layer "${MANGOHUD_PATH}/MangoHud.conf" \
+    "${MANGOHUD_PATH}/MangoHud.local.conf" "scopebuddy-mangohud.XXXXXX.conf")"
+  export MANGOHUD_CONFIGFILE
+}
+
+__prepare_mangohud_presets() {
+  MANGOHUD_PRESETSFILE="$(__merge_mangohud_layer "${MANGOHUD_PATH}/presets.conf" \
+    "${MANGOHUD_PATH}/presets.local.conf" "scopebuddy-mangohud-presets.XXXXXX.conf")"
+  export MANGOHUD_PRESETSFILE
+}
+
+set_mangohud_config() {
+  __prepare_mangohud_config
+  __prepare_mangohud_presets
 }

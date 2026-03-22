@@ -11,6 +11,7 @@ globals and logging helpers.
 scopebuddy/
 ├── scb.conf / noscope.conf / gamemode.conf   # entry points (one per profile)
 ├── scripts/        # Bash framework: main, constants, globals, helpers/
+├── mangohud/       # MangoHud config and presets
 ├── docs/           # documentation
 └── tests/          # launch behaviour tests, run by tests/run.sh
 ```

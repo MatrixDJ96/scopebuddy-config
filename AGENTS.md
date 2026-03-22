@@ -1,5 +1,44 @@
 # scopebuddy: the Bash framework and per-game configs ScopeBuddy sources at launch
 
-The launcher `/usr/bin/scopebuddy` sources one entry point from this checkout in its own shell,
-under `set -eo pipefail` without `-u`: there is no build, and an edit is live at the next launch
-on every host that pulls it.
+The launcher `/usr/bin/scopebuddy` sources one entry point (`scb.conf`, `noscope.conf`,
+`gamemode.conf`) from this checkout in its own shell, under `set -eo pipefail` without `-u`:
+there is no build, and an edit is live at the next launch on every host that pulls it.
+
+## Build & run
+
+```bash
+tests/run.sh             # every test; no real prefix, no network where `unshare -rn` works
+```
+
+## Conventions
+
+- A public function or exported variable name (`PROTON_*`, `DXVK_*`, `SCB_*`, `MANGOHUD_*`) is
+  read by a game config, the launcher, Proton or a Vulkan layer (MangoHud): add a helper, never
+  rename one.
+- A toggle pair is named after its module: `enable_auto_<feature>` / `disable_auto_<feature>`
+  in `launcher.sh`.
+- A machine-specific value goes in a gitignored `*.local.env` or `*.local.conf`, never in a
+  tracked file; a value a game `.conf` acts on goes in the `.env` pair
+  (`docs/architecture/loading-order.md` § Override order).
+- `scripts/**/*.sh`, `games/**/*.{env,conf}` and the entry points are sourced into the
+  launcher's shell: they set no shell option, and a public helper returns non-zero only where
+  the launch must stop, since at a config's top level that status aborts it (a `__` predicate
+  read in a condition may return 1).
+- `scripts/` follows the launcher's sections: `docs/architecture/framework.md` § Scripts.
+- A module opens with one sentence saying what it provides; a helper or state variable no game
+  config, `.local` layer or entry point is meant to call or touch starts with `__`.
+- Every step of a game config or a `.local` layer opens with a one-line label saying what it
+  does for that game, a helper call included; a commented-out code line under its label is a
+  switch kept off, not dead code.
+- A test covers only behaviour a launch relies on that an edit can break: an abort, a wrong
+  registry value, a wrong variable the launcher or Proton reads, a deleted save; a one-line
+  setter gets none. Each scenario is a `test_*` function that `run_tests` runs in its own
+  `load_framework` sandbox, its fixtures are named functions, and the file ends with
+  `run_tests`.
+
+## Docs
+
+- `docs/README.md`: read first to find which doc covers a task.
+- `docs/helpers/<topic>.md`: read before calling or changing a helper of
+  `scripts/helpers/<topic>.sh`; `log.sh` is in `docs/architecture/framework.md`, `main.sh` in
+  `docs/architecture/loading-order.md`.

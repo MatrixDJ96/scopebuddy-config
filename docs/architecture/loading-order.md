@@ -1,0 +1,71 @@
+# Loading order
+
+Which files a launch sources, in which order, and which layer a value belongs in.
+
+## How it works
+
+### Entry points
+
+ScopeBuddy is installed at `/usr/bin/scopebuddy` and reads this checkout from `$SCB_CONFIGDIR`,
+which it sets to `$XDG_CONFIG_HOME/scopebuddy` (`~/.config/scopebuddy` when `XDG_CONFIG_HOME`
+is unset). At launch the launcher selects one entry point based on the environment:
+`gamemode.conf` in Game Mode (`XDG_CURRENT_DESKTOP=gamescope`, or a running
+`steam.sh … -steampal`), else the file `SCB_CONF` names (default `scb.conf`), and
+`noscope.conf` instead of the default when gamescope is unavailable or `SCB_NOSCOPE=1`. Each
+entry point is a profile: `scb`, `noscope` or `gamemode`.
+
+### Three steps
+
+Each entry point runs the same three steps:
+
+1. `source scripts/main.sh` loads `constants.sh`, `globals.sh` and `helpers/` and defines the
+   launch phases.
+2. `apply_profile_defaults "<profile>"`, then `resolve_game_executable` (`GAME_*` from the
+   launch command), then `<profile>.local.conf` if it exists.
+3. `load_game_configs` resolves the game from `SCB_APPID` and sources the game values
+   (`games/<provider>/<id>.env`, then its `.local.env`) and the game actions
+   (`games/<provider>/<id>.conf`, then its `.local.conf`). Every profile and game file is
+   optional.
+
+### Launch kind
+
+`resolve_game_executable` sets `SCB_GAME_NATIVE` once: 0 for a Windows launch (an absolute
+`.exe` in `${command}` and a `WINEPREFIX`), 1 otherwise (a Linux build, an RPCS3 title). The
+helpers do not check `GAME_*` or `WINEPREFIX`: a config for a Windows-only game assumes a
+Windows launch, and a file serving both kinds branches on `SCB_GAME_NATIVE`.
+
+### Override order
+
+Effective override order, last wins:
+
+```text
+<profile>.conf → <profile>.local.conf → game.env → game.local.env → game.conf → game.local.conf
+```
+
+### Local layers
+
+Any `*.local.conf` or `*.local.env` is gitignored; the ones below are layered on their tracked
+file (the shell layers sourced). They hold machine-specific or experimental settings:
+
+- `scb.local.conf`, `noscope.local.conf`, `gamemode.local.conf`: overrides for each profile
+- `games/<provider>/<id>.local.env`: per-game local values (resolution, refresh rate)
+- `games/<provider>/<id>.local.conf`: per-game local tweak
+
+### Game Mode and `SCB_NOSCOPE`
+
+- Without the gamescope binary (`GAMESCOPE_BIN`, default `gamescope`) the launcher forces
+  `SCB_NOSCOPE=1`.
+
+## Reference
+
+### Launch phases (`main.sh`)
+
+| Function                 | Purpose                                                              |
+| ------------------------ | -------------------------------------------------------------------- |
+| `apply_profile_defaults` | Apply a profile's defaults; log and return 1 on an unknown profile   |
+| `load_game_configs`      | Source the game's files, then drop unused display settings           |
+
+`load_game_configs` sources the game `.env` and `.local.env`, then the game config and its
+`.local.conf`. Then, with gamescope off, `load_game_configs` sets the gamescope-only
+`SCB_AUTO_*` toggles to `0`
+([launcher helpers](../helpers/launcher.md#how-it-works)).

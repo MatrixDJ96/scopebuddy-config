@@ -13,7 +13,8 @@ scopebuddy/
 ├── scripts/        # Bash framework: main, constants, globals, helpers/
 ├── mangohud/       # MangoHud config and presets
 ├── docs/           # documentation
-└── tests/          # launch behaviour tests, run by tests/run.sh
+├── tests/          # launch behaviour tests, run by tests/run.sh
+└── tools/          # lint / format / form / doc checks
 ```
 
 ### Scripts

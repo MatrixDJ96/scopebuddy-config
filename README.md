@@ -22,4 +22,6 @@ ScopeBuddy sources at launch.
 2. Route a game through ScopeBuddy and give it a config:
    [add a game](docs/how-to/add-a-game.md).
 
+Before committing, run the gates in [`AGENTS.md`](AGENTS.md) § Build & run.
+
 The rest of the docs: [`docs/README.md`](docs/README.md).

@@ -49,8 +49,8 @@ The `.env` pair sets the values a game config reads, so every value is in place 
 ### Local layers
 
 Any `*.local.conf` or `*.local.env` is gitignored; the ones below are layered on their tracked
-file (the shell layers sourced, the MangoHud ones appended). They hold machine-specific or
-experimental settings:
+file (the shell layers sourced, the MangoHud ones appended), and a vkBasalt preset has no
+`.local` layer. They hold machine-specific or experimental settings:
 
 - `scb.local.conf`, `noscope.local.conf`, `gamemode.local.conf`: overrides for each profile
 - `mangohud/MangoHud.local.conf`, `mangohud/presets.local.conf`: machine-specific overlay and

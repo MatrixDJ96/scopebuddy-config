@@ -11,7 +11,10 @@ globals and logging helpers.
 scopebuddy/
 ├── scb.conf / noscope.conf / gamemode.conf   # entry points (one per profile)
 ├── scripts/        # Bash framework: main, constants, globals, helpers/
+├── games/
+│   └── rpcs3/      # per-title configs (disc serial filename)
 ├── mangohud/       # MangoHud config and presets
+├── vkbasalt/       # vkBasalt effect presets
 ├── docs/           # documentation
 ├── tests/          # launch behaviour tests, run by tests/run.sh
 └── tools/          # lint / format / form / doc checks

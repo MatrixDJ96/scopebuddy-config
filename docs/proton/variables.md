@@ -7,7 +7,7 @@ sets: a game config sets them with a plain `export`, and appends to `command` wi
 
 - How it works: the launch command · NVIDIA driver-profile settings · FSR4 multi-frame
   generation · protonfixes and its downloads · NVIDIA libraries and NVAPI · DLL overrides ·
-  pyroveil
+  vkBasalt and pyroveil
 - Reference: launcher · Proton · Vulkan layers
 
 ## How it works
@@ -63,7 +63,9 @@ builds turn NVML on by themselves while the `nvidia` module is loaded.
 `WINEDLLOVERRIDES` sets the DLL load order, `<dll>=n,b` to load a DLL from the game folder
 first (mods, `install_d3d8to9`); the export replaces any value Lutris set.
 
-### pyroveil
+### vkBasalt and pyroveil
+
+On `ENABLE_VKBASALT=1` both builds add their bundled vkBasalt post-processing layer.
 
 `PYROVEIL=1` adds the bundled pyroveil shader-hack layer; `PYROVEIL_CONFIG` names a
 `pyroveil.json`, a relative name resolving under the build's `files/share/pyroveil/hacks/`
@@ -105,5 +107,7 @@ first (mods, `install_d3d8to9`); the export replaces any value Lutris set.
 
 | Variable                               | Read by                                           | Effect                                                                                                             |
 | -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `ENABLE_VKBASALT` / `DISABLE_VKBASALT` | Vulkan loader; both builds read `ENABLE_VKBASALT` | Turn the vkBasalt layer on / off ([vkBasalt and pyroveil](#vkbasalt-and-pyroveil))                                 |
+| `VKBASALT_CONFIG_FILE`                 | vkBasalt                                          | Effect config to load; the presets live in `vkbasalt/`                                                             |
 | `LOW_LATENCY_LAYER`                    | both builds                                       | Adds the bundled `VK_LAYER_KORTHOS_low_latency` Vulkan layer (`VK_AMD_anti_lag` / `VK_NV_low_latency2` on any GPU) |
 | `PYROVEIL` / `PYROVEIL_CONFIG`         | both builds; the pyroveil layer                   | Bundled shader-hack layer                                                                                          |

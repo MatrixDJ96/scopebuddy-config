@@ -13,8 +13,10 @@ scopebuddy/
 ├── scripts/        # Bash framework: main, constants, globals, helpers/
 ├── games/
 │   ├── steam/      # per-AppID configs (numeric filename)
-│   └── lutris/     # per-game configs (slug filename)
+│   ├── lutris/     # per-game configs (slug filename)
+│   └── rpcs3/      # per-title configs (disc serial filename)
 ├── mangohud/       # MangoHud config and presets
+├── vkbasalt/       # vkBasalt effect presets
 ├── docs/           # documentation
 ├── tests/          # launch behaviour tests, run by tests/run.sh
 └── tools/          # lint / format / form / doc checks

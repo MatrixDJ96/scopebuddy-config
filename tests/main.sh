@@ -78,7 +78,7 @@ launch_tracked_games() {
     check_status "$game $1" 0 launch_game "$game"
   done
 
-  for game in 108600 427520; do
+  for game in 108600 427520 rpcs3/bces00510; do
     check_status "$game native $1" 0 launch_game "$game" "\"$GAME_DIR/game.sh\""
   done
 }

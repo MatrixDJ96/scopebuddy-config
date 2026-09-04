@@ -131,5 +131,6 @@ On `ENABLE_VKBASALT=1` both builds add their bundled vkBasalt post-processing la
 | Variable                               | Read by                                           | Effect                                                                                                             |
 | -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `ENABLE_VKBASALT` / `DISABLE_VKBASALT` | Vulkan loader; both builds read `ENABLE_VKBASALT` | Turn the vkBasalt layer on / off ([vkBasalt and pyroveil](#vkbasalt-and-pyroveil))                                 |
+| `VKBASALT_CONFIG_FILE`                 | vkBasalt                                          | Effect config to load; the presets live in `vkbasalt/`                                                             |
 | `LOW_LATENCY_LAYER`                    | both builds                                       | Adds the bundled `VK_LAYER_KORTHOS_low_latency` Vulkan layer (`VK_AMD_anti_lag` / `VK_NV_low_latency2` on any GPU) |
 | `PYROVEIL` / `PYROVEIL_CONFIG`         | both builds; the pyroveil layer                   | Bundled shader-hack layer                                                                                          |

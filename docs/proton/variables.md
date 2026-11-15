@@ -35,6 +35,11 @@ change it.
 
 ### protonfixes and its downloads
 
+`PROTONFIXES_DISABLE` skips the per-game fixes and the `-pf_*` launch-option aliases
+(`games/steam/2322010.conf` sets it to drop their `SteamDeck=1`); both builds still run their
+upscaler upgrades. Which values each build accepts:
+[CachyOS and GE](builds.md#cachyos-and-ge).
+
 `PROTON_USE_OPTISCALER` downloads OptiScaler at launch and loads it as `dxgi.dll`
 (`PROTON_OPTISCALER_NAME` changes the name), with the DLSS, XeSS and FSR downloads it drives; a
 value other than `0` / `1` picks the version.
@@ -89,6 +94,7 @@ On `ENABLE_VKBASALT=1` both builds add their bundled vkBasalt post-processing la
 | `MLFG_UPGRADE`                                                                                                | both builds (`amdxc64.dll`)                         | FSR4 multi-frame generation ([FSR4 multi-frame generation](#fsr4-multi-frame-generation))                |
 | `DXVK_NVAPI_DRS_SETTINGS`                                                                                     | both builds' `nvapi64.dll` (dxvk-nvapi)             | NVIDIA driver-profile (DRS) settings ([NVIDIA driver-profile settings](#nvidia-driver-profile-settings)) |
 | `WINEDLLOVERRIDES`                                                                                            | Wine; both builds append their own entries after it | DLL load order ([DLL overrides](#dll-overrides))                                                         |
+| `PROTONFIXES_DISABLE`                                                                                         | both builds' `protonfixes`                          | Skip the per-game fixes ([protonfixes and its downloads](#protonfixes-and-its-downloads))                |
 | `PROTON_USE_OPTISCALER`                                                                                       | both builds' `protonfixes`                          | OptiScaler as `dxgi.dll`                                                                                 |
 | `PROTON_LOCAL_SHADER_CACHE`                                                                                   | both builds' `protonfixes`                          | Per-game shader caches ([protonfixes](#protonfixes-and-its-downloads))                                   |
 | `PROTON_FORCE_HDR`                                                                                            | Proton-GE                                           | Forces HDR on an SDR-reporting compositor ([HDR](hdr.md))                                                |

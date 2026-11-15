@@ -96,6 +96,9 @@ calls `enable_proton_nvidia_gpu` in its `<profile>.local.conf`.
 `enable_proton_intel_gpu` (`PROTON_HIDE_INTEL_GPU=0`) shows the iGPU to a title the build hides
 it from (both builds' own list).
 
+`SteamDeck` is read by the game and both Proton builds; a title's `protonfixes` can force 1
+over it ([`PROTONFIXES_DISABLE`](../proton/variables.md#protonfixes-and-its-downloads)).
+
 ### D7VK and d8vk
 
 `enable_proton_d7vk` runs DirectDraw and D3D7 through D7VK's `ddraw.dll`, and

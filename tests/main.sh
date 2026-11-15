@@ -207,6 +207,8 @@ test_tracked_games_launch() {
   check_equals "repository and Windows files changed" "" \
     "$(diff <(echo "$before") <(find "$CONFIG_DIR" "$WINDOWS" -printf '%p %s\n' | sort) || true)"
   check_equals "108600 save link" "$WINDOWS/Zomboid" "$(readlink "$HOME/.local/share/Zomboid")"
+  check_equals "GoWR.Tweaks keeps the depth of field" "DisableDoF = false" \
+    "$(grep DisableDoF "$GAME_DIR/GoWR.Tweaks.ini" || true)"
 }
 
 test_factorio_links_follow_launch_kind() {
@@ -275,6 +277,61 @@ test_disable_eos_extracted() {
   launch scb 1599660 >/dev/null
   check_equals "DisableEOS.pak" DisableEOS.pak "$(cat "$MODS_DIR/DisableEOS.pak")"
   check_status "its archive removed" 1 test -e "$MODS_DIR/DisableEOS.pak.download"
+}
+
+test_gowr_components() {
+  local asi_release=https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases/download
+  local tweaks=1.0.54%2B55-branch-main
+
+  game_install
+  : >"$SANDBOX/zip"
+  seed_download https://github.com/LNDF/PsPcSdkEmulator/releases/download/v1.1/version.dll \
+    "$SANDBOX/zip"
+  seed_download "$asi_release/v10.0.2/Ultimate-ASI-Loader-NoPDB_x64.zip" "$SANDBOX/zip"
+  seed_download "https://github.com/GosuDRM/God-of-War-Ragnarok-Tweaks/releases/download/$tweaks/\
+God-of-War-Ragnarok-Tweaks-$tweaks.zip" "$SANDBOX/zip"
+
+  launch scb 2322010 >/dev/null
+  check_status "PsPcSdk emulator" 0 test -f "$GAME_DIR/version.dll"
+  check_equals "Ultimate ASI Loader as winmm.dll" dinput8.dll "$(cat "$GAME_DIR/winmm.dll")"
+  check_equals "GoWR.Tweaks.asi" GoWR.Tweaks.asi "$(cat "$GAME_DIR/GoWR.Tweaks.asi")"
+  check_equals "GoWR.Tweaks.ini" "[Settings] DisableDoF = false DisableVignette = true" \
+    "$(paste -sd ' ' "$GAME_DIR/GoWR.Tweaks.ini")"
+}
+
+# The files each config deletes or edits, as a fresh install holds them.
+game_files_to_edit() {
+  local cinematics="$GAME_DIR/exec/cinematics"
+  local intro="$SANDBOX/library/Content/Movies/IntroSequence"
+  local movies="$GAME_DIR/AtomicHeart/Content/Movies"
+
+  mkdir -p "$cinematics" "$intro" "$movies"
+  touch "$cinematics/pss_studios.bk2" "$cinematics/pss_studios_30.bk2" \
+    "$cinematics/pss_studios_4k_30.bk2" \
+    "$intro/PS_STUDIOS_WS.mp4" "$intro/PS_STUDIOS_4k.mp4" "$intro/PS_STUDIOS_1080.mp4" \
+    "$intro/SumoSatRed4k_Global.mp4" "$intro/SumoSatRedUltraWide_Global.mp4" \
+    "$movies/Launch_4k_60FPS_PS5.mp4" "$movies/Launch_4k_60FPS_XboxXS.mp4" \
+    "$movies/Launch_FHD_30FPS_PS4.mp4" "$movies/Launch_FHD_30FPS_XboxOne.mp4" \
+    "$movies/Launch_FHD_60FPS_PC_Steam.mp4" \
+    "$GAME_DIR/eos_installscript.vdf" "$GAME_DIR/EpicOnlineServicesInstaller.exe"
+  echo NoOperation=0 >"$GAME_DIR/Launcher.ini"
+}
+
+# 2322010 runs last: its WINEDLLOVERRIDES is the one read.
+test_game_files_edited() {
+  game_install
+  game_files_to_edit
+
+  launch_game 668580 >/dev/null 2>&1
+  launch_game 1599660 >/dev/null 2>&1
+  check_equals "Sackboy on D3D11" "\"$GAME_DIR/Game.exe\" -dx11" "$command"
+  launch_game 2322010 >/dev/null 2>&1
+  check_equals "no intro video or EOS installer left" "" \
+    "$(find "$SANDBOX/library" -name '*.bk2' -o -name '*.mp4' -o -name 'eos_*' -o -name 'Epic*')"
+  check_equals "launcher skipped" NoOperation=1 "$(cat "$GAME_DIR/Launcher.ini")"
+  check_status "Paks/~mods created" 0 test -d "$GAME_DIR/AtomicHeart/Content/Paks/~mods"
+  check_equals "crash reporter disabled" "version.dll=n,b;winmm.dll=n,b;crs-handler.exe=d" \
+    "$WINEDLLOVERRIDES"
 }
 
 run_tests

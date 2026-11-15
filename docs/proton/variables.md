@@ -37,11 +37,11 @@ both.
 
 ### protonfixes and its downloads
 
-`PROTONFIXES_DISABLE` skips the per-game fixes and the `-pf_*` launch-option aliases; both
-builds still run their upscaler upgrades, which `PROTONFIXES_DISABLE_UPSCALERS` skips instead
-(DLSS, XeSS, FSR4, Streamline, OptiScaler and the DRS and `MLFG_UPGRADE` defaults they set) on
-a value other than `0`. Which values each build accepts: [CachyOS and
-GE](builds.md#cachyos-and-ge).
+`PROTONFIXES_DISABLE` skips the per-game fixes and the `-pf_*` launch-option aliases
+(`games/steam/2322010.conf` sets it to drop their `SteamDeck=1`); both builds still run their
+upscaler upgrades, which `PROTONFIXES_DISABLE_UPSCALERS` skips instead (DLSS, XeSS, FSR4,
+Streamline, OptiScaler and the DRS and `MLFG_UPGRADE` defaults they set) on a value other than
+`0`. Which values each build accepts: [CachyOS and GE](builds.md#cachyos-and-ge).
 
 `PROTON_USE_OPTISCALER` downloads OptiScaler at launch and loads it as `dxgi.dll`
 (`PROTON_OPTISCALER_NAME` changes the name), with the DLSS, XeSS and FSR downloads it drives; a

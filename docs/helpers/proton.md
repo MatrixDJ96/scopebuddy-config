@@ -4,9 +4,9 @@ The `helpers/proton.sh` helpers: Proton, DXVK, vkd3d-proton, upscaler and GPU va
 
 ## Sections
 
-- How it works: the CachyOS-only gate · upscaler upgrades · sync · Wayland and Steam Input ·
-  Reflex · DXVK and vkd3d low latency · vkd3d descriptor heaps · NVIDIA GPU · Intel GPU and
-  Steam Deck · D7VK and d8vk · DLSS upgrade and indicator
+- How it works: the CachyOS-only gate · upscaler upgrades · sync · Wayland · Reflex · DXVK and
+  vkd3d low latency · vkd3d descriptor heaps · NVIDIA GPU · Intel GPU and Steam Deck · D7VK and
+  d8vk · DLSS upgrade and indicator
 - Reference: Proton, DXVK and vkd3d · GPU, DLSS and Steam Deck
 
 ## How it works
@@ -38,17 +38,11 @@ the FidelityFX SDK FSR 4 DX12 DLLs (upscaler, frame generation, loader).
 runs NTSYNC and one without it Wine's server-side sync (both builds' `wineserver` read
 `PROTON_NO_NTSYNC`); `disable_proton_ntsync` turns FSYNC on and NTSYNC off.
 
-### Wayland and Steam Input
+### Wayland
 
 Both builds switch to the Wayland driver only when `WAYLAND_DISPLAY` is set, and both let a
-`PROTON_USE_WAYLAND` from the launch options win over `PROTON_ENABLE_WAYLAND`.
-
-At `PROTON_NO_STEAMINPUT=1` a controller reaches the game natively (a DualSense as itself); at
-0 the game gets Steam's virtual XInput pad when its Steam Input toggle is on. A game config
-calls `enable_proton_steaminput` to keep Steam Input on Wayland. With Steam Input off,
-`load_game_configs` drops Steam's pad variables
-([launch phases](../architecture/loading-order.md#launch-phases-mainsh)). The builds differ on
-the Steam overlay and on Steam Input under Wayland
+`PROTON_USE_WAYLAND` from the launch options win over `PROTON_ENABLE_WAYLAND`. The builds
+differ on the Steam overlay and on Steam Input under Wayland
 ([CachyOS and GE](../proton/builds.md#cachyos-and-ge)).
 
 ### Reflex
@@ -145,7 +139,6 @@ gets the copy from the next launch.
 | `enable_proton_wow64` / `disable_proton_wow64`                           | `PROTON_USE_WOW64` 1 / 0                                                         | both         |
 | `enable_proton_ntsync` / `disable_proton_ntsync`                         | `PROTON_NO_FSYNC` + `PROTON_NO_NTSYNC` 1/0 / 0/1                                 | both         |
 | `enable_proton_wayland` / `disable_proton_wayland`                       | `PROTON_ENABLE_WAYLAND` 1 / 0                                                    | both         |
-| `enable_proton_steaminput` / `disable_proton_steaminput`                 | `PROTON_NO_STEAMINPUT` 0 / 1                                                     | both         |
 | `enable_proton_vkreflex` / `disable_proton_vkreflex`                     | `DXVK_NVAPI_VKREFLEX` 1 / 0                                                      | both         |
 | `enable_proton_dxvk_lowlatency` / `disable_proton_dxvk_lowlatency`       | `PROTON_DXVK_LOWLATENCY` 1 / 0                                                   | CachyOS only |
 | `enable_proton_vkd3d_lowlatency` / `disable_proton_vkd3d_lowlatency`     | `PROTON_VKD3D_LOWLATENCY` 1 / 0                                                  | CachyOS only |

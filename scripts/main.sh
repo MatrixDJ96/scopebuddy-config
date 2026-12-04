@@ -22,7 +22,6 @@ apply_profile_defaults() {
   enable_proton_wow64
   enable_proton_ntsync
   enable_proton_wayland
-  disable_proton_steaminput
 
   set_mangohud_config
 
@@ -51,6 +50,5 @@ load_game_configs() {
   source_if_exists "${__game_config}"
   source_if_exists "${__game_local_config}"
 
-  __drop_steam_input_env
   __drop_unused_auto_display
 }

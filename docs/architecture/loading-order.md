@@ -84,17 +84,12 @@ set in the launch options: set those in a `.local.conf` instead.
 | Function                 | Purpose                                                              |
 | ------------------------ | -------------------------------------------------------------------- |
 | `apply_profile_defaults` | Apply a profile's defaults; log and return 1 on an unknown profile   |
-| `load_game_configs`      | Source the game's files, then drop unused pad and display settings   |
+| `load_game_configs`      | Source the game's files, then drop unused display settings           |
 
 `apply_profile_defaults` accepts `scb`, `noscope` or `gamemode`. It sets the `SCB_AUTO_*`
-toggles, WOW64, NTSYNC, Proton's Wayland driver, Steam Input off (X11 sessions included), and
-the MangoHud files, then calls `disable_gamescope` (`scb`, `noscope`) or `enable_gamescope`
-(`gamemode`).
+toggles, WOW64, NTSYNC, Proton's Wayland driver and the MangoHud files, then calls
+`disable_gamescope` (`scb`, `noscope`) or `enable_gamescope` (`gamemode`).
 
 `load_game_configs` sources the game `.env` and `.local.env`, then the game config and its
-`.local.conf`. Then, with `PROTON_NO_STEAMINPUT` non-zero, it unsets
-`SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD`, `SDL_GAMECONTROLLER_IGNORE_DEVICES` and
-`SteamVirtualGamepadInfo`: both builds unset them on their Wayland path; on X11, by default,
-Steam's ignore list keeps hiding the physical pad. Last, with gamescope off,
-`load_game_configs` sets the gamescope-only `SCB_AUTO_*` toggles to `0`
+`.local.conf`. Then, with gamescope off, it sets the gamescope-only `SCB_AUTO_*` toggles to `0`
 ([launcher helpers](../helpers/launcher.md#how-it-works)).

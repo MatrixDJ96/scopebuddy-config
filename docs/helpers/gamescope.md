@@ -18,19 +18,19 @@ not `-w`).
 ### The two modes
 
 `enable_gamescope` switches to gamescope mode: `MANGOHUD=0`, `SCB_NOSCOPE=0`, then
-`PROTON_ENABLE_WAYLAND=0` and `PROTON_NO_STEAMINPUT=0` where each was the other way, and the
-flags `--mangoapp -f`. It adds `--hdr-enabled` when `kscreen-doctor` reports the primary output
-in HDR; that check needs `jq`, and without it the flag is never added. In Game Mode or without
-the gamescope binary it warns and runs `disable_gamescope` instead
+`PROTON_ENABLE_WAYLAND=0` where it was not 0, and the flags `--mangoapp -f`. It adds
+`--hdr-enabled` when `kscreen-doctor` reports the primary output in HDR; that check needs `jq`,
+and without it the flag is never added. In Game Mode or without the gamescope binary it warns
+and runs `disable_gamescope` instead
 ([Game Mode](../architecture/loading-order.md#game-mode-and-scb_noscope)). A config that calls
 it must not export `MANGOHUD=1`
 ([gamescope and standalone MangoHud together](../pitfalls.md#gamescope-and-standalone-mangohud-together)).
 
 `disable_gamescope` switches to standalone MangoHud: `MANGOHUD=1`, `SCB_NOSCOPE=1`,
-`PROTON_ENABLE_WAYLAND=1` and `PROTON_NO_STEAMINPUT=1`, each again when gamescope changed it
-and its own `disable_proton_wayland` or `enable_proton_steaminput` did not run since. In Game
-Mode, where the game runs in Steam's gamescope, it sets those two as `enable_gamescope` sets
-them. It removes `--mangoapp -f --hdr-enabled`. For an OpenGL game in this mode, see
+`PROTON_ENABLE_WAYLAND=1` again when gamescope changed it and `disable_proton_wayland` did not
+run since. In Game Mode, where the game runs in Steam's gamescope, it sets
+`PROTON_ENABLE_WAYLAND=0` where it was not 0, as `enable_gamescope` does. It removes
+`--mangoapp -f --hdr-enabled`. For an OpenGL game in this mode, see
 [gamescope and standalone MangoHud together](../pitfalls.md#gamescope-and-standalone-mangohud-together).
 
 ### Framerate limit

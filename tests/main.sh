@@ -114,10 +114,10 @@ test_profile_defaults() {
   local expected
 
   for profile in scb noscope gamemode; do
-    expected="1 1 1 1 1 1 1 0 m p"
+    expected="1 1 1 1 1 1 0 m p"
 
     if [[ $profile == gamemode ]]; then
-      expected="1 0 0 1 1 1 1 0 m p"
+      expected="1 0 1 1 1 1 0 m p"
     fi
 
     check_equals "$profile defaults" "$expected" "$(
@@ -125,8 +125,7 @@ test_profile_defaults() {
         SCB_GAMEMODE=1
       fi
       apply_profile_defaults "$profile" >/dev/null
-      echo "${SCB_NOSCOPE-} ${PROTON_ENABLE_WAYLAND-} ${PROTON_NO_STEAMINPUT-}" \
-        "$PROTON_USE_WOW64 $PROTON_NO_FSYNC" \
+      echo "${SCB_NOSCOPE-} ${PROTON_ENABLE_WAYLAND-} $PROTON_USE_WOW64 $PROTON_NO_FSYNC" \
         "$SCB_AUTO_RES $SCB_AUTO_VRR $SCB_AUTO_HDR" \
         "${MANGOHUD_CONFIGFILE:+m} ${MANGOHUD_PRESETSFILE:+p}"
     )"
@@ -148,25 +147,6 @@ test_layer_order() {
   SCB_APPID=lutris/g
   load_game_configs >/dev/null
   check_equals "layers" " env local.env conf local.conf" "$LAYERS"
-}
-
-steam_input_env() {
-  GAMES_PATH=$SANDBOX/games
-  mkdir -p "$GAMES_PATH/lutris"
-  echo "$1" >"$GAMES_PATH/lutris/g.conf"
-
-  export SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD=a
-  export SDL_GAMECONTROLLER_IGNORE_DEVICES=i
-  export SteamVirtualGamepadInfo=v
-  SCB_APPID=lutris/g
-  load_game_configs >/dev/null
-  echo "${SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD--}" \
-    "${SDL_GAMECONTROLLER_IGNORE_DEVICES--} ${SteamVirtualGamepadInfo--}"
-}
-
-test_steam_input_off_releases_the_pad() {
-  check_equals "Steam Input off" "- - -" "$(steam_input_env disable_proton_steaminput)"
-  check_equals "Steam Input on" "a i v" "$(steam_input_env enable_proton_steaminput)"
 }
 
 auto_display_after_configs() {

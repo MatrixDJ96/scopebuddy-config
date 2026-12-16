@@ -103,12 +103,12 @@ disable_proton_vkd3d_lowlatency() {
 
 enable_proton_vkd3d_heap() {
   _vkd3d_config_remove no_descriptor_heap
-  _vkd3d_config_add descriptor_heap
+  export PROTON_VKD3D_DESCRIPTOR_HEAP=1
 }
 
 disable_proton_vkd3d_heap() {
-  _vkd3d_config_remove descriptor_heap
   _vkd3d_config_add no_descriptor_heap
+  export PROTON_VKD3D_DESCRIPTOR_HEAP=0
 }
 
 # CachyOS opts in to d8vk and D7VK, GE opts out of them.

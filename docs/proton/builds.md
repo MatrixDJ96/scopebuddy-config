@@ -8,8 +8,8 @@ The ScopeBuddy and Proton builds this checkout is tested with, and where Proton-
 ### Steam overlay on Wayland
 
 GE loads its `steam-overlay-wayland` Vulkan layer when Steam preloads the overlay and
-`winex11.drv` stays available, its `win32u.so` carrying the overlay bridge; CachyOS has
-neither.
+`winex11.drv` stays available, its `win32u.so` loading the overlay bridge from
+`liblsteamclient_overlay_bridge.so.1`; CachyOS has neither.
 
 ## Reference
 
@@ -17,11 +17,11 @@ neither.
 
 Update this table when ScopeBuddy or Proton is upgraded.
 
-| Component           | Version                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| ScopeBuddy launcher | `ScopeBuddy-1.5.1-1.fc45.noarch` (the launcher prints 1.5.0)                                                             |
-| Proton-CachyOS      | `cachyos-11.0-20261015-slr` (vkd3d-proton 3.1.0, DXVK `v3.1.1-97-ga78a467cadb22be-pcos`)                                 |
-| Proton-GE           | `GE-Proton11-16` (vkd3d-proton `v3.1-102-g020fc9441-GE-Proton(dirty)`, DXVK `v3.2-11-ga541938e36e0587-GE-Proton(dirty)`) |
+| Component           | Version                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| ScopeBuddy launcher | `ScopeBuddy-1.5.1-1.fc45.noarch` (the launcher prints 1.5.0)                                                            |
+| Proton-CachyOS      | `cachyos-11.0-20261203-slr` (vkd3d-proton 3.2.0, DXVK `v3.2.1-8-g167f9de161a4f1b-pcos`)                                 |
+| Proton-GE           | `GE-Proton11-19` (vkd3d-proton `v3.2-1-g91320c71a-GE-Proton(dirty)`, DXVK `v3.2.1-8-g167f9de161a4f1b-GE-Proton(dirty)`) |
 
 Read the installed build id from `version` in each compatibility-tool directory, and the
 component versions from the `vkd3d-proton` and `dxvk` DLLs those directories ship.
@@ -37,6 +37,6 @@ component versions from the `vkd3d-proton` and `dxvk` DLLs those directories shi
 | FSR4 upgrade (`PROTON_FSR4_UPGRADE`)               | on by default, so only `disable_proton_fsr4_upgrade` or a version changes anything                                                                                              | read; GE's `PROTON_FSR3_UPGRADE` reaches no reader                                                              |
 | Streamline upgrade (`PROTON_STREAMLINE_UPGRADE`)   | none                                                                                                                                                                            | read, with the DLSS upgrade on                                                                                  |
 | D7VK and d8vk                                      | opt-in: `PROTON_D7VK_DDRAW`, `PROTON_DXVK_D3D8`                                                                                                                                 | on by default (D7VK for 32-bit ddraw); opt-out: `PROTON_NO_D7VK`, `PROTON_NO_D8VK`                              |
-| Sarek DXVK (1.14.1)                                | when the primary GPU lacks Vulkan 1.3 with `descriptorIndexing`, or under `PROTON_DXVK_SAREK=1` ([DXVK and vkd3d low latency](../helpers/proton.md#dxvk-and-vkd3d-low-latency)) | none                                                                                                            |
+| Sarek DXVK (1.15.0)                                | when the primary GPU lacks Vulkan 1.3 with `descriptorIndexing`, or under `PROTON_DXVK_SAREK=1` ([DXVK and vkd3d low latency](../helpers/proton.md#dxvk-and-vkd3d-low-latency)) | none                                                                                                            |
 | HDR aliases and `PROTON_FORCE_HDR` ([HDR](hdr.md)) | none                                                                                                                                                                            | `PROTON_ENABLE_HDR`, `PROTON_USE_HDR`, `PROTON_FORCE_HDR`                                                       |
-| `PROTONFIXES_DISABLE`                              | skips the fixes on any value                                                                                                                                                    | skips the fixes on a value other than `0`                                                                       |
+| `PROTONFIXES_DISABLE`                              | skips the fixes on a value other than `0`                                                                                                                                       | skips the fixes on a value other than `0`                                                                       |

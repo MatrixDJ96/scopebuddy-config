@@ -71,13 +71,13 @@ tokens it already holds (launch options, an earlier layer); Proton appends
 `PROTON_ADD_CONFIG` names `vkd3dbindlesstb`.
 
 The native `VK_EXT_descriptor_heap` path avoids Xid 109 crashes on NVIDIA Blackwell (RTX 50xx)
-with driver 595+. vkd3d-proton makes it the default from commit `de580e757` on, with
-`no_descriptor_heap` as the opt-out, and older vkd3d-proton keeps it opt-in behind
-`descriptor_heap`: of the [tested versions](../proton/builds.md#tested-versions), GE's
-vkd3d-proton has the default and CachyOS's the opt-in. `enable_proton_vkd3d_heap` sets
-`descriptor_heap` and drops `no_descriptor_heap`, `disable_proton_vkd3d_heap` the reverse, and
-each build ignores the token it does not know. Confirm which path a game took by launching with
-`VKD3D_DEBUG=info` and looking for the `VK_EXT_descriptor_heap enabled` line.
+with driver 595+. It is vkd3d-proton's default in both [tested
+builds](../proton/builds.md#tested-versions), with `no_descriptor_heap` as the opt-out; GE
+turns it off on NVIDIA's driver, against DX12 scenes rendered black but for the HUD, unless
+`PROTON_VKD3D_DESCRIPTOR_HEAP` is `1`. `enable_proton_vkd3d_heap` drops `no_descriptor_heap`
+and sets that variable to `1`, `disable_proton_vkd3d_heap` adds the opt-out and sets it to `0`.
+Confirm which path a game took by launching with `VKD3D_DEBUG=info`: the log shows
+`VK_EXT_descriptor_heap enabled`, or GE's `Disabling VK_EXT_descriptor_heap on NVIDIA` line.
 
 ### NVIDIA GPU
 
@@ -142,7 +142,7 @@ gets the copy from the next launch.
 | `enable_proton_vkreflex` / `disable_proton_vkreflex`                     | `DXVK_NVAPI_VKREFLEX` 1 / 0                                                      | both         |
 | `enable_proton_dxvk_lowlatency` / `disable_proton_dxvk_lowlatency`       | `PROTON_DXVK_LOWLATENCY` 1 / 0                                                   | CachyOS only |
 | `enable_proton_vkd3d_lowlatency` / `disable_proton_vkd3d_lowlatency`     | `PROTON_VKD3D_LOWLATENCY` 1 / 0                                                  | CachyOS only |
-| `enable_proton_vkd3d_heap` / `disable_proton_vkd3d_heap`                 | `VKD3D_CONFIG` `descriptor_heap` / `no_descriptor_heap`                          | both         |
+| `enable_proton_vkd3d_heap` / `disable_proton_vkd3d_heap`                 | `PROTON_VKD3D_DESCRIPTOR_HEAP` 1 / 0 + `VKD3D_CONFIG` `no_descriptor_heap`       | both         |
 | `enable_proton_xess_upgrade` / `disable_proton_xess_upgrade`             | `PROTON_XESS_UPGRADE` `<version>` / 0                                            | both         |
 | `enable_proton_streamline_upgrade` / `disable_proton_streamline_upgrade` | `PROTON_STREAMLINE_UPGRADE` `<version>` / 0, DLSS DLLs copied next to Streamline | GE only      |
 | `enable_proton_fsr4_upgrade` / `disable_proton_fsr4_upgrade`             | `PROTON_FSR4_UPGRADE` `<version>` / 0                                            | both         |

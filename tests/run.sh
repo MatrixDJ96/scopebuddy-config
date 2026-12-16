@@ -11,7 +11,7 @@ TESTS_DIR=$(dirname "$(realpath "$0")")
 
 # run_test <file> <dir>: fails on a non-zero exit, a FAIL line, no OK line or no final END.
 run_test() {
-  local runner=(env -i "PATH=$PATH" "HOME=$HOME")
+  local runner=(env -i "PATH=/usr/bin:$PATH" "HOME=$HOME")
   local output
   local status=0
 

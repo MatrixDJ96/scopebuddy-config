@@ -19,7 +19,8 @@ writes over what `enable_proton_hdr` / `disable_proton_hdr` set: a non-zero alia
 (`PROTON_USE_HDR` when both are set) gives `DXVK_HDR=1` and leaves `DXVK_NO_HDR` as it was, an
 alias at zero gives `DXVK_HDR=0` and `DXVK_NO_HDR=1`. A non-zero `PROTON_FORCE_HDR` wins over
 both aliases: it forces `DXVK_HDR=1` and `WAYLANDDRV_FORCE_HDR=1` for a compositor that reports
-an SDR output. CachyOS reads none of them.
+an SDR output. CachyOS reads none of them. On the Wayland driver GE also adds its own
+`VK_LAYER_GE_hdr_colorspace` layer, which `DISABLE_WINE_HDR_COLORSPACE_LAYER` turns off.
 
 ### Launcher auto HDR
 

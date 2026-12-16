@@ -47,29 +47,26 @@ test_upgrade_versions() {
   check_equals "fsr4 version" 4.0.2 "$PROTON_FSR4_UPGRADE"
 }
 
-test_vkd3d_heap_token() {
+test_vkd3d_heap() {
   export VKD3D_CONFIG=dxr
-  enable_proton_vkd3d_heap
-  enable_proton_vkd3d_heap
-  check_equals "token added once" dxr,descriptor_heap "$VKD3D_CONFIG"
-
   disable_proton_vkd3d_heap
   disable_proton_vkd3d_heap
-  check_equals "opt-out added once" dxr,no_descriptor_heap "$VKD3D_CONFIG"
+  check_equals "opt-out added once" "dxr,no_descriptor_heap 0" \
+    "$VKD3D_CONFIG $PROTON_VKD3D_DESCRIPTOR_HEAP"
 
   enable_proton_vkd3d_heap
-  check_equals "opt-out removed" dxr,descriptor_heap "$VKD3D_CONFIG"
+  check_equals "opt-out removed, GE's NVIDIA switch on" "dxr 1" \
+    "$VKD3D_CONFIG $PROTON_VKD3D_DESCRIPTOR_HEAP"
 
-  export VKD3D_CONFIG=dxr,descriptor_heap,pipeline_library
+  export VKD3D_CONFIG=dxr,pipeline_library
   disable_proton_vkd3d_heap
-  check_equals "other tokens kept" dxr,pipeline_library,no_descriptor_heap "$VKD3D_CONFIG"
+  enable_proton_vkd3d_heap
+  check_equals "other tokens kept" dxr,pipeline_library "$VKD3D_CONFIG"
   check_equals "IFS kept" $' \t\n' "$IFS"
 
-  unset VKD3D_CONFIG
+  export VKD3D_CONFIG=no_descriptor_heap
   enable_proton_vkd3d_heap
-  check_equals "token alone" descriptor_heap "$VKD3D_CONFIG"
-  disable_proton_vkd3d_heap
-  check_equals "opt-out alone" no_descriptor_heap "$VKD3D_CONFIG"
+  check_unset VKD3D_CONFIG
 }
 
 test_dxvk_lowlatency_only_on_cachyos() {

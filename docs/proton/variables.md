@@ -29,16 +29,19 @@ the DLSS upgrade is on.
 
 ### FSR4 multi-frame generation
 
-`MLFG_UPGRADE` is read by both builds' `amdxc64.dll`. On GE, `protonfixes` sets it to `0` when
-the FSR4 upgrade is off and keeps a value set here; setting `PROTON_MLFG_UPGRADE` does not
-change it.
+`MLFG_UPGRADE` is read by both builds' `amdxc64.dll`, and both builds' `protonfixes` keep a
+value set here. Otherwise they set it to `1` when the FSR4 upgrade applies with multi-frame
+generation on, and to `0` when the upgrade is off: GE turns multi-frame generation on by
+default, CachyOS only on `PROTON_MLFG_UPGRADE=1`, and `PROTON_MLFG_UPGRADE=0` turns it off on
+both.
 
 ### protonfixes and its downloads
 
 `PROTONFIXES_DISABLE` skips the per-game fixes and the `-pf_*` launch-option aliases
 (`games/steam/2322010.conf` sets it to drop their `SteamDeck=1`); both builds still run their
-upscaler upgrades. Which values each build accepts:
-[CachyOS and GE](builds.md#cachyos-and-ge).
+upscaler upgrades, which `PROTONFIXES_DISABLE_UPSCALERS` skips instead (DLSS, XeSS, FSR4,
+Streamline, OptiScaler and the DRS and `MLFG_UPGRADE` defaults they set) on a value other than
+`0`. Which values each build accepts: [CachyOS and GE](builds.md#cachyos-and-ge).
 
 `PROTON_USE_OPTISCALER` downloads OptiScaler at launch and loads it as `dxgi.dll`
 (`PROTON_OPTISCALER_NAME` changes the name), with the DLSS, XeSS and FSR downloads it drives; a
@@ -49,10 +52,9 @@ at the game's `steamapps/shadercache/<appid>` when Steam passes `STEAM_COMPAT_SH
 
 ### NVIDIA libraries and NVAPI
 
-GE disables NVAPI for every title without an NVIDIA kernel driver (`nvidia`, `nouveau`, `nova`)
-unless `PROTON_FORCE_NVAPI=1` (`enable_proton_nvidia_gpu`); CachyOS applies that rule only to
-the titles on its own list (and drops NVAPI for some others whatever the GPU) and leaves the
-rest to the DLL's device check.
+Both builds disable NVAPI for every title without an NVIDIA kernel driver (`nvidia`,
+`nouveau`, `nova`) unless `PROTON_FORCE_NVAPI=1` (`enable_proton_nvidia_gpu`), and drop it for
+the titles on their own list whatever the GPU; CachyOS also drops it under the Sarek DXVK.
 
 `PROTON_DISABLE_NVAPI` leaves no `nvapi64.dll` in the prefix, so no DLSS or DRS settings,
 unless `PROTON_FORCE_NVAPI=1` (`enable_proton_nvidia_gpu`) keeps it; Reflex stays off either
@@ -95,6 +97,7 @@ On `ENABLE_VKBASALT=1` both builds add their bundled vkBasalt post-processing la
 | `DXVK_NVAPI_DRS_SETTINGS`                                                                                     | both builds' `nvapi64.dll` (dxvk-nvapi)             | NVIDIA driver-profile (DRS) settings ([NVIDIA driver-profile settings](#nvidia-driver-profile-settings)) |
 | `WINEDLLOVERRIDES`                                                                                            | Wine; both builds append their own entries after it | DLL load order ([DLL overrides](#dll-overrides))                                                         |
 | `PROTONFIXES_DISABLE`                                                                                         | both builds' `protonfixes`                          | Skip the per-game fixes ([protonfixes and its downloads](#protonfixes-and-its-downloads))                |
+| `PROTONFIXES_DISABLE_UPSCALERS`                                                                               | both builds' `protonfixes`                          | Skip the upscaler upgrades ([protonfixes and its downloads](#protonfixes-and-its-downloads))             |
 | `PROTON_USE_OPTISCALER`                                                                                       | both builds' `protonfixes`                          | OptiScaler as `dxgi.dll`                                                                                 |
 | `PROTON_LOCAL_SHADER_CACHE`                                                                                   | both builds' `protonfixes`                          | Per-game shader caches ([protonfixes](#protonfixes-and-its-downloads))                                   |
 | `PROTON_FORCE_HDR`                                                                                            | Proton-GE                                           | Forces HDR on an SDR-reporting compositor ([HDR](hdr.md))                                                |
